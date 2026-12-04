@@ -182,16 +182,32 @@ const bow=(k,mat=velvet)=>{const g=new THREE.Group();for(const sd of[-1,1]){cons
 
 /* ---------- 양말, 초, 작은 나무 ---------- */
 const socks=[],Y0=1.565;                                  // Y0: 맨틀 윗면 높이
-const knitCv=(base,alt,kind)=>{const c=cv(128,192),x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,128,192);x.fillStyle=alt;
+// 양말: 처음 판의 모양·무늬 그대로, 벨벳 몸통 + 흰 털 목. 몸통은 가장자리로 갈수록 둥글게 얇아져 테두리가 생기지 않는다
+const pillow=(poly,T,R,back=.45,g=.004)=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of poly){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const inside=(x,y)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=poly[i],[e,f]=poly[j];if((b>y)!==(f>y)&&x<(e-a)*(y-b)/(f-b)+a)c=!c}return c};
+  const near=(x,y)=>{let bd=1e9,bx=x,by=y;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[a,b]=poly[j],[e,f]=poly[i],dx=e-a,dy=f-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy))),px=a+t*dx,py=b+t*dy,d=Math.hypot(x-px,y-py);if(d<bd){bd=d;bx=px;by=py}}return[bd,bx,by]};
+  const nx=Math.ceil((x1-x0)/g)+2,ny=Math.ceil((y1-y0)/g)+2,id=new Map(),pos=[],uv=[],idx=[];
+  for(const sd of[1,-1]){id.clear();const vert=(i,k)=>{const key=i*9999+k;if(id.has(key))return id.get(key);let x=x0-g+i*g,y=y0-g+k*g,[d,bx,by]=near(x,y);if(!inside(x,y)){x=bx;y=by;d=0}
+      const z=sd*(sd>0?1:back)*T*Math.sqrt(Math.max(0,1-(1-Math.min(d,R)/R)**2));pos.push(x,y,z);uv.push((x-x0)/(x1-x0),(y-y0)/(y1-y0));id.set(key,pos.length/3-1);return pos.length/3-1};
+    for(let i=0;i<nx;i++)for(let k=0;k<ny;k++){const cx=x0-g+(i+.5)*g,cy=y0-g+(k+.5)*g;if(!inside(cx,cy))continue;const a=vert(i,k),b=vert(i+1,k),c=vert(i+1,k+1),d=vert(i,k+1);sd>0?idx.push(a,b,c,a,c,d):idx.push(a,c,b,a,d,c)}}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);G.computeVertexNormals();return G};
+const pat=(base,alt,kind)=>{const c=cv(128,192),x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,128,192);x.fillStyle=alt;
   if(kind===0)for(const Y of[30,46,110,126])x.fillRect(0,Y,128,9);
   if(kind===1){for(const Y of[24,150])x.fillRect(0,Y,128,5);for(let i=0;i<4;i++){x.save();x.translate(16+i*32,88);for(let k=0;k<4;k++){x.rotate(Math.PI/4);x.fillRect(-1.5,-13,3,26)}x.restore()}for(let i=0;i<8;i++){x.fillRect(4+i*16,50,8,4);x.fillRect(12+i*16,124,8,4)}}
   if(kind===2)for(let i=0;i<4;i++)for(let j=0;j<6;j++){x.beginPath();x.arc(16+i*32+(j&1?16:0),16+j*32,5,0,TAU);x.fill()}
-  x.globalAlpha=.2;x.strokeStyle='#000';x.lineWidth=1;for(let Y=0;Y<192;Y+=6)for(let X=0;X<128;X+=6){x.beginPath();x.moveTo(X,Y);x.lineTo(X+3,Y+5);x.lineTo(X+6,Y);x.stroke()}return c};   // 뜨개 코
-const fur=(x0,x1,y,z)=>{const n0=nN,P=[];for(let r=0;r<3;r++)for(let x=x0;x<=x1;x+=.004)P.push([x,y+r*.03,z]);fuzz(P,.03,7,.02,0,0,0);for(let i=n0;i<nN;i++){const v=.7+.3*rnd();nc[i*3]=v;nc[i*3+1]=v*.96;nc[i*3+2]=v*.88}};
-{const s=new THREE.Shape();s.moveTo(-.07,0);s.lineTo(-.07,-.3);s.quadraticCurveTo(-.08,-.42,.02,-.43);s.lineTo(.12,-.43);s.quadraticCurveTo(.2,-.42,.19,-.35);s.quadraticCurveTo(.18,-.29,.09,-.29);s.lineTo(.07,-.27);s.lineTo(.07,0);s.closePath();
-  const g=new THREE.ExtrudeGeometry(s,{depth:.05,bevelEnabled:true,bevelThickness:.024,bevelSize:.02,bevelSegments:4,curveSegments:12}),cuff=new RoundedBoxGeometry(.2,.1,.11,3,.03),cm=std({color:0xf2ede2,roughness:1});
-  [[-.9,'#a3121d','#efe8da',0,1],[-.43,'#1c5a36','#efe8da',1,-1],[.43,'#e9e1d0','#a3121d',2,1],[.9,'#8a0f1a','#1c5a36',0,-1]].forEach(([x,c1,c2,kind,fl],i)=>{const grp=new THREE.Group(),kt=tex(knitCv(c1,c2,kind),7.7,5.2),m=new THREE.Mesh(g,[std({map:kt,bumpMap:kt,bumpScale:.8,roughness:1}),std({color:c1,roughness:1})]);m.scale.x=fl;m.castShadow=true;grp.add(m);
-    const c=new THREE.Mesh(cuff,cm);c.position.set(0,-.01,.025);c.castShadow=true;grp.add(c);grp.position.set(x,1.4,.6);grp.userData.ph=i*1.7;scene.add(grp);socks.push(grp);fur(x-.1,x+.1,1.36,.685)})}
+  return tex(c,2.08,2.26)};
+{const S=new THREE.Shape();S.moveTo(-.07,0);S.lineTo(-.07,-.3);S.quadraticCurveTo(-.08,-.42,.02,-.43);S.lineTo(.12,-.43);S.quadraticCurveTo(.2,-.42,.19,-.35);S.quadraticCurveTo(.18,-.29,.09,-.29);S.lineTo(.07,-.27);S.lineTo(.07,0);
+  const body=pillow(S.getPoints(24).map(v=>[v.x,v.y]),.045,.05),cuffG=pillow([[-.1,.035],[.1,.035],[.098,-.075],[-.098,-.075]],.05,.035,.6),loop=new THREE.TorusGeometry(.028,.007,8,24);
+  const nap=cv(256,256),nx=nap.getContext('2d');nx.fillStyle='#808080';nx.fillRect(0,0,256,256);for(let k=0;k<5000;k++){nx.fillStyle=`rgba(${rnd()<.5?0:255},${rnd()<.5?0:255},${rnd()<.5?0:255},.06)`;nx.fillRect(rnd()*256,rnd()*256,1+rnd()*3,1+rnd()*6)}   // 벨벳 결
+  const velvetM=(c,map)=>new THREE.MeshPhysicalMaterial({map,roughness:.75,sheen:1,sheenColor:new THREE.Color(c).lerp(new THREE.Color(0xffd0c0),.5),sheenRoughness:.35,bumpMap:tex(nap,4,4,false),bumpScale:.6,envMapIntensity:.35,side:THREE.DoubleSide});
+  const cuffM=std({color:0xf4f0e8,roughness:1,bumpMap:tex(nap,3,2,false),bumpScale:3,side:THREE.DoubleSide});
+  [[-.9,'#a3121d','#efe8da',0,1],[-.43,'#1c5a36','#efe8da',1,-1],[.43,'#e9e1d0','#a3121d',2,1],[.9,'#8a0f1a','#1c5a36',0,-1]].forEach(([x,c1,c2,kind,fl],i)=>{
+    const grp=new THREE.Group(),m=new THREE.Mesh(body,velvetM(c1,pat(c1,c2,kind)));m.scale.x=fl;m.castShadow=true;grp.add(m);
+    const cf=new THREE.Mesh(cuffG,cuffM);cf.position.z=.012;cf.castShadow=true;grp.add(cf);
+    const lp=new THREE.Mesh(loop,cuffM);lp.position.set(-fl*.08,.06,-.005);grp.add(lp);
+    grp.position.set(x,1.4,.6);grp.userData.ph=i*1.7;scene.add(grp);socks.push(grp);
+    const n0=nN,P=[];for(let yy=-.07;yy<=.03;yy+=.011)for(let xx=-.095;xx<=.095;xx+=.0045)P.push([x+xx,1.4+yy,.6+.012+.045*Math.sqrt(Math.max(0,1-(xx/.1)**4))]);   // 털: 목 위를 짧은 털 다발로 덮는다
+    fuzz(P,.018,6,.016,0,0,0);for(let k=n0;k<nN;k++){const v=.82+.18*rnd();nc[k*3]=v;nc[k*3+1]=v*.97;nc[k*3+2]=v*.92}})}
 // 초: 놋쇠 촛대에 꽂은 긴 초와 굵은 초. 윗부분은 불빛이 비쳐 보이게 밝힌다
 const flames=[],fOrd=[];
 const waxMat=std({color:0xeadfc6,roughness:.5,emissive:0xff8a3a,emissiveIntensity:0,emissiveMap:(()=>{const c=cv(4,64),x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#fff');g.addColorStop(.5,'#333');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,4,64);return new THREE.CanvasTexture(c)})()});

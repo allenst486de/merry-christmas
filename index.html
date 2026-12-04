@@ -67,13 +67,15 @@ body.idle{cursor:none}
 #note:empty{opacity:0}
 
 /* ----- 조절판 (왼쪽에서 내려오는 꼬리표) ----- */
-#panel{position:fixed;left:max(18px,env(safe-area-inset-left));top:0;bottom:0;z-index:4;width:min(372px,calc(100vw - 36px));display:flex;align-items:center;pointer-events:none;
+#panel{position:fixed;left:max(18px,env(safe-area-inset-left));top:0;bottom:0;z-index:4;width:min(396px,calc(100vw - 36px));display:flex;align-items:center;pointer-events:none;
   transform:translateY(-105%) rotate(-1.2deg);transition:transform .55s cubic-bezier(.2,.9,.25,1.05)}
 #panel.open{transform:none}
 #panel .twine{top:-20px;height:calc(50% - var(--half,40vh) + 44px)}
 #panel .tag{pointer-events:auto;width:100%;max-height:calc(100vh - 56px);overflow:auto;padding:54px 24px 22px;filter:none;scrollbar-width:thin}
 .panel-shadow{width:100%;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
-#panel h2{font-size:20px;font-weight:700;color:var(--cranberry);margin:22px 0 10px;padding-bottom:6px;border-bottom:1px dashed var(--kraft-edge)}
+#panel h2{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;color:var(--cranberry);margin:26px 0 12px}
+#panel h2::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--kraft-edge) 0 4px,transparent 4px 8px)}
+#panel h2::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--foil);flex:none}
 #panel h2:first-of-type{margin-top:0}
 .close{position:absolute;right:14px;top:40px;width:34px;height:34px;border-radius:50%;font-size:20px;color:var(--ink-soft)}
 .close:hover{background:rgba(0,0,0,.07)}
@@ -86,11 +88,27 @@ body.idle{cursor:none}
 .styles button:disabled{opacity:.45;cursor:default}
 .styles small{display:block;font-size:11px}
 ul{list-style:none;margin:0;padding:0}
-.tracks{max-height:238px;overflow:auto;margin-top:8px;overscroll-behavior:contain}
+.tracks{max-height:236px;overflow:auto;margin-top:10px;overscroll-behavior:contain;counter-reset:n}
+.tracks li>button:first-child::before{counter-increment:n;content:counter(n);flex:none;width:20px;text-align:right;font-size:11px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.tracks li>button[aria-current=true]:first-child::before{content:"♪";color:var(--cranberry)}
 .tracks li{display:flex;align-items:center}
 .tracks li>button:first-child{flex:1;min-width:0}
 .tracks .ed{flex:none;display:block;width:30px;height:30px;padding:0;text-align:center;font-size:12px;color:var(--ink-soft)}
 .tracks .empty{padding:14px 8px;font-size:13px;color:var(--ink-soft);line-height:1.6}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;background:rgba(42,28,20,.07);box-shadow:inset 0 1px 2px rgba(42,28,20,.12)}
+.seg button{padding:9px;border-radius:9px;font-size:16px;color:var(--ink-soft);transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--cranberry);color:#fff7ea;box-shadow:0 2px 6px rgba(124,20,28,.35)}
+.now{margin-top:12px;padding:16px 16px 12px;border-radius:14px;background:linear-gradient(160deg,#14513c,var(--pine) 55%,var(--pine-deep));color:#f6eedb;box-shadow:inset 0 0 0 1px rgba(199,154,59,.35)}
+.now-title{margin:0;font-size:22px;font-weight:700;line-height:1.3;min-height:1.3em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now-sub{margin:3px 0 8px;font-size:12px;color:#cdbf9f;min-height:1.4em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.times{display:flex;justify-content:space-between;font-size:11px;color:#cdbf9f;font-variant-numeric:tabular-nums;margin-top:-2px}
+.ctl{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:10px;margin-top:6px}
+.ctl .tog{display:grid;justify-items:center;gap:1px;font-size:10px;color:#cdbf9f;padding:4px 0;border-radius:8px}
+.ctl .tog svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ctl .tog.on{color:#f3c56a}
+.now .play{width:50px;height:50px;background:#f6eedb;color:var(--pine);font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.now .skip{color:#f6eedb;box-shadow:inset 0 0 0 1px rgba(246,238,219,.35)}
+.now input[type=range]{--fill:#f3c56a;--rail:rgba(246,238,219,.22)}
 .pill{padding:8px 13px;border-radius:999px;font-size:13px;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--kraft-edge)}
 .pill[aria-pressed=true]{background:var(--pine);color:#f6eedb;box-shadow:none}
 .tracks button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;padding:7px 8px;border-radius:8px;font-size:15px}
@@ -101,7 +119,12 @@ ul{list-style:none;margin:0;padding:0}
 .row label{font-size:13px;color:var(--ink-soft);white-space:nowrap}
 .play{flex:none;width:42px;height:42px;border-radius:50%;background:var(--pine);color:#f6eedb;font-size:16px}
 .skip{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--kraft-edge);font-size:13px}
-input[type=range]{flex:1;min-width:0;accent-color:var(--cranberry)}
+input[type=range]{--fill:var(--cranberry);--rail:var(--kraft-edge);flex:1;min-width:0;width:100%;height:22px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--fill),var(--fill)) 0/var(--p,0%) 100% no-repeat,var(--rail)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rail)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--fill)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--foil);box-shadow:0 0 0 2px #fff7ea,0 1px 3px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--foil);box-shadow:0 0 0 2px #fff7ea,0 1px 3px rgba(0,0,0,.4)}
 .add{margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1.5px dashed var(--ink-soft);font-size:14px;color:var(--ink-soft)}
 .add small{display:block;font-size:12px;margin-top:2px}
 .add:hover,.add.over{background:rgba(255,255,255,.5);color:var(--ink)}
@@ -158,18 +181,24 @@ summary{cursor:pointer}
     <h2>장면</h2>
     <div class="modes" id="modes"></div>
     <div class="styles" id="styles"></div>
-    <h2>화면 방향</h2>
-    <div class="styles ori"></div>
+    <div class="seg ori" style="margin-top:10px"></div>
     <h2>배경 음악</h2>
-    <div class="styles" id="cats"></div>
-    <ul class="tracks" id="tracks"></ul>
-    <div class="row">
-      <button class="skip" id="prev" aria-label="이전 곡">◀◀</button>
-      <button class="play" id="play" aria-label="음악 재생">▶</button>
-      <button class="skip" id="next" aria-label="다음 곡">▶▶</button>
-      <button class="pill" id="order"></button><button class="pill" id="rep"></button>
+    <div class="seg" id="cats"></div>
+    <div class="now">
+      <p class="now-title" id="nowT">재생을 누르면 시작해요</p>
+      <p class="now-sub" id="nowS"></p>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치">
+      <div class="times"><span id="tNow">0:00</span><span id="tDur">0:00</span></div>
+      <div class="ctl">
+        <button class="tog" id="order"></button>
+        <button class="skip" id="prev" aria-label="이전 곡">◀◀</button>
+        <button class="play" id="play" aria-label="음악 재생">▶</button>
+        <button class="skip" id="next" aria-label="다음 곡">▶▶</button>
+        <button class="tog" id="rep"></button>
+      </div>
     </div>
     <div class="row"><label for="mvol">음량</label><input type="range" id="mvol" min="0" max="1" step=".01"></div>
+    <ul class="tracks" id="tracks"></ul>
     <div class="row"><button class="pill" id="edit"></button><button class="pill" id="reset" hidden>기본곡으로 되돌리기</button></div>
     <button class="add" id="add">내 음악 추가<small>파일을 고르거나 여기로 끌어다 놓으세요</small></button>
     <input type="file" id="files" accept="audio/*" multiple hidden>
@@ -212,19 +241,24 @@ fitStage();addEventListener('resize',fitStage);
 $('again').onclick=()=>$('stage').contentWindow.postMessage({cmd:'restart'},'*');
 
 /* ---------- 배경 음악: 분위기 세 가지 목록(편집 가능) + 내 음악(이 브라우저에 보관) ---------- */
-const CATS=[['warm','따뜻'],['calm','잔잔'],['fun','신남']],ORD={seq:'순차 재생',rand:'랜덤 재생'},REP={all:'전체 반복',one:'한 곡 반복',none:'반복 없음'};
-let LIB={},DEFS={},lists={},mine=store.get('mine',{}),cat=store.get('cat','warm'),cur=store.get('cur',''),editing=false,order=store.get('order','seq'),rep=store.get('rep','all'),seen=new Set();
+const CATS=[['calm','잔잔'],['fun','신남']],ORD={seq:'순서대로',rand:'섞어 듣기'},REP={all:'전체 반복',one:'한 곡 반복',none:'반복 없음'};
+let LIB={},DEFS={},lists={},mine=store.get('mine',{}),cat=store.get('cat','calm'),cur=store.get('cur',''),editing=false,order=store.get('order','seq'),rep=store.get('rep','all'),seen=new Set();
 const player=new Audio();player.preload='none';
-const fmt=s=>s?Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'):'내 음악';
+const fmt=s=>s?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'내 음악';
+const IC={seq:'<path d="M4 7h13M4 12h13M4 17h9"/><path d="M17 14l3 3-3 3"/>',rand:'<path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3-1.5 4-3M14 9c1-1.2 2.2-2 4-2h3"/><path d="M19 4l3 3-3 3M19 14l3 3-3 3"/>',
+  all:'<path d="M4 11V9a3 3 0 0 1 3-3h12M20 13v2a3 3 0 0 1-3 3H5"/><path d="M16 3l3 3-3 3M8 21l-3-3 3-3"/>',one:'<path d="M4 11V9a3 3 0 0 1 3-3h12M20 13v2a3 3 0 0 1-3 3H5"/><path d="M16 3l3 3-3 3M8 21l-3-3 3-3"/><path d="M11.5 10.5l1-.5v4"/>',none:'<path d="M4 11V9a3 3 0 0 1 3-3h12M20 13v2a3 3 0 0 1-3 3H5"/><path d="M16 3l3 3-3 3M8 21l-3-3 3-3"/><path d="M4 4l16 16" stroke-width="1.4"/>'};
+const tog=(el,k,lab,on)=>{el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${lab}`;el.classList.toggle('on',on);el.setAttribute('aria-label',lab)};
+const fill=r=>r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');
 const idb=(rw,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('xmas',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=()=>rej(o.error);
   o.onsuccess=()=>{const tx=o.result.transaction('f',rw?'readwrite':'readonly'),r=fn(tx.objectStore('f'));tx.oncomplete=()=>res(r.result);tx.onerror=()=>rej(tx.error)}});
 const save=()=>{store.set('pl',lists);store.set('mine',mine)};
 function drop(id){if(!LIB[id].user)return;delete LIB[id];delete mine[id];idb(1,s=>s.delete(id)).catch(()=>{})}
 function draw(){const L=lists[cat]||[];for(const b of $('cats').children)b.setAttribute('aria-pressed',b.dataset.id===cat);
-  $('edit').textContent=editing?'편집 끝내기':'목록 편집';$('edit').setAttribute('aria-pressed',editing);$('reset').hidden=!editing;$('order').textContent=ORD[order];$('rep').textContent=REP[rep];
+  $('edit').textContent=editing?'편집 끝내기':'목록 편집';$('edit').setAttribute('aria-pressed',editing);$('reset').hidden=!editing;tog($('order'),order,ORD[order],order==='rand');tog($('rep'),rep,REP[rep],rep!=='none');
+  const t=LIB[cur];if(t){$('nowT').textContent=t.title;$('nowS').textContent=t.by||(t.user?'내 음악':'')}
   const move=(i,j)=>L.splice(j,0,L.splice(i,1)[0]);
   $('tracks').replaceChildren(...L.map((id,i)=>{const t=LIB[id],li=document.createElement('li'),b=document.createElement('button');
-    b.innerHTML='<span></span><span class="dur"></span>';b.firstChild.textContent=t.title;b.lastChild.textContent=fmt(t.dur);b.setAttribute('aria-current',id===cur);b.onclick=()=>playId(id);li.append(b);
+    b.innerHTML='<span></span><span class="dur"></span>';b.firstChild.textContent=t.title;if(t.by)b.title=t.by;b.lastChild.textContent=fmt(t.dur);b.setAttribute('aria-current',id===cur);b.onclick=()=>playId(id);li.append(b);
     const eds=[['✕','목록에서 빼기',()=>{L.splice(i,1);drop(id)}]];if(editing)eds.unshift(['▲','위로',()=>i&&move(i,i-1)],['▼','아래로',()=>i<L.length-1&&move(i,i+1)]);
     if(editing||t.user)for(const[ch,lab,fn]of eds){const e=document.createElement('button');e.className='ed';e.textContent=ch;e.setAttribute('aria-label',t.title+' '+lab);e.onclick=()=>{fn();save();draw()};li.append(e)}
     return li}));
@@ -235,6 +269,10 @@ async function playId(id){const t=LIB[id];if(!t)return;cur=id;store.set('cur',id
 function step(d,auto){const L=lists[cat]||[];if(!L.length)return;
   if(order==='rand'){seen.add(cur);let pool=L.filter(x=>!seen.has(x));if(!pool.length){if(auto&&rep==='none')return;seen.clear();pool=L.filter(x=>x!==cur);if(!pool.length)pool=L}return playId(pool[Math.random()*pool.length|0])}
   let i=L.indexOf(cur)+d;if(auto&&rep==='none'&&i>=L.length)return;playId(L[(i+L.length)%L.length])}
+const seek=$('seek');let dragging=false;
+player.ontimeupdate=player.ondurationchange=()=>{const d=player.duration||0;$('tDur').textContent=fmt(d)||'0:00';$('tNow').textContent=fmt(player.currentTime)||'0:00';if(!dragging&&d){seek.value=player.currentTime/d*1000;fill(seek)}};
+seek.oninput=()=>{dragging=true;fill(seek);$('tNow').textContent=fmt((player.duration||0)*seek.value/1000)||'0:00'};
+seek.onchange=()=>{dragging=false;if(player.duration)player.currentTime=player.duration*seek.value/1000};
 player.onended=()=>rep==='one'?(player.currentTime=0,player.play()):step(1,true);
 player.onplay=player.onpause=()=>{$('play').textContent=player.paused?'▶':'❚❚';$('play').setAttribute('aria-label',player.paused?'음악 재생':'음악 멈춤')};
 const startMusic=()=>ready.then(()=>playId((lists[cat]||[]).includes(cur)?cur:(lists[cat]||[])[0]));
@@ -245,7 +283,7 @@ $('rep').onclick=()=>{const k=Object.keys(REP);store.set('rep',rep=k[(k.indexOf(
 $('edit').onclick=()=>{editing=!editing;draw()};
 let armed;$('reset').onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;$('reset').textContent='기본곡으로 되돌리기'},3000);return $('reset').textContent='한 번 더 누르면 되돌려요'}
   clearTimeout(armed);armed=0;$('reset').textContent='기본곡으로 되돌리기';lists[cat].forEach(id=>LIB[id]&&drop(id));lists[cat]=[...DEFS[cat]];save();draw();note('기본곡으로 되돌렸어요')};
-$('mvol').value=player.volume=store.get('mvol',.6);$('mvol').oninput=e=>{player.volume=+e.target.value;store.set('mvol',player.volume)};
+$('mvol').value=player.volume=store.get('mvol',.6);fill($('mvol'));$('mvol').oninput=e=>{fill(e.target);player.volume=+e.target.value;store.set('mvol',player.volume)};
 function addFiles(list){const fs=[...list].filter(f=>f.type.startsWith('audio/'));if(!fs.length)return note('음악 파일만 추가할 수 있어요');let first;
   fs.forEach((f,i)=>{const id='u'+Date.now()+i,title=f.name.replace(/\.[^.]+$/,'');first=first||id;LIB[id]={title,user:1,url:URL.createObjectURL(f)};mine[id]=title;lists[cat].push(id);
     idb(1,s=>s.put(f,id)).catch(()=>note('저장 공간이 막혀 있어 이번에만 재생돼요'))});
@@ -254,9 +292,10 @@ $('add').onclick=()=>$('files').click();$('files').onchange=e=>{addFiles(e.targe
 addEventListener('dragover',e=>{e.preventDefault();$('add').classList.add('over')});addEventListener('dragleave',()=>$('add').classList.remove('over'));
 addEventListener('drop',e=>{e.preventDefault();$('add').classList.remove('over');addFiles(e.dataTransfer.files)});
 CATS.forEach(([id,name])=>{const b=document.createElement('button');b.dataset.id=id;b.textContent=name;b.onclick=()=>{store.set('cat',cat=id);seen.clear();draw()};$('cats').append(b)});
-const ready=fetch('audio/music.json').then(r=>r.json()).then(all=>{for(const[id]of CATS)DEFS[id]=[];for(const t of all){LIB[t.id]=t;DEFS[t.cat].push(t.id)}
-  for(const id in mine)LIB[id]={title:mine[id],user:1};const pl=store.get('pl',{});
-  for(const[id]of CATS)lists[id]=pl[id]?pl[id].filter(x=>LIB[x]):[...DEFS[id]];if(!lists[cat])cat='warm';draw()}).catch(()=>note('음악 목록을 불러오지 못했어요'));
+const ready=fetch('audio/music.json',{cache:'no-cache'}).then(r=>r.json()).then(all=>{for(const[id]of CATS)DEFS[id]=[];for(const t of all){LIB[t.id]=t;(DEFS[t.cat]||[]).push(t.id)}
+  for(const id in mine)LIB[id]={title:mine[id],user:1};let pl=store.get('pl',{});
+  if(store.get('plv',1)<2){const np={};for(const c in pl)for(const x of pl[c])if(mine[x]){const k=c==='fun'?'fun':'calm';(np[k]=np[k]||[...DEFS[k]]).push(x)}pl=np;store.set('plv',2);store.set('pl',pl)}   // 2판: 곡 목록이 바뀌어 기본곡은 새로, 내 음악만 옮긴다
+  for(const[id]of CATS)lists[id]=pl[id]?pl[id].filter(x=>LIB[x]):[...DEFS[id]];if(!lists[cat])cat='calm';draw()}).catch(()=>note('음악 목록을 불러오지 못했어요'));
 
 /* ---------- 효과음: 녹음 3개(장작불·작은 종·썰매 방울) + 코드로 합성 2개(눈바람·종소리) ---------- */
 const SFX=[['fire','장작불','타닥타닥 타는 소리'],['wind','눈바람','창밖 겨울바람'],['bells','작은 종','은은하게 울리는 종'],['sleigh','썰매 방울','산타가 지나갈 때'],['church','종소리','이따금 멀리서']];
@@ -282,8 +321,8 @@ const Sfx=(()=>{let ac,out,bufs={},nodes={},on=new Set(),bellTimer;
 function sfxOn(){return store.get('sfx-'+mode,DEF[mode])}
 function applySfx(){const on=sfxOn();for(const b of $('sfx').querySelectorAll('button'))b.setAttribute('aria-pressed',on.includes(b.dataset.id));Sfx.set(on)}
 SFX.forEach(([id,name,sub])=>{const row=document.createElement('div'),b=document.createElement('button'),r=document.createElement('input');b.dataset.id=id;
-  Object.assign(r,{type:'range',min:0,max:1,step:.01,value:store.get('sv-'+id,.7),oninput:()=>Sfx.level(id,+r.value)});r.setAttribute('aria-label',name+' 음량');b.innerHTML=`${name}<small>${sub}</small>`;
-  b.onclick=()=>{const on=new Set(sfxOn());on.has(id)?on.delete(id):on.add(id);store.set('sfx-'+mode,[...on]);Sfx.init();Sfx.resume();applySfx()};row.append(b,r);$('sfx').append(row)});
+  Object.assign(r,{type:'range',min:0,max:1,step:.01,value:store.get('sv-'+id,.7),oninput:()=>{fill(r);Sfx.level(id,+r.value)}});r.setAttribute('aria-label',name+' 음량');b.innerHTML=`${name}<small>${sub}</small>`;
+  b.onclick=()=>{const on=new Set(sfxOn());on.has(id)?on.delete(id):on.add(id);store.set('sfx-'+mode,[...on]);Sfx.init();Sfx.resume();applySfx()};row.append(b,r);fill(r);$('sfx').append(row)});
 fetch('audio/sources.json').then(r=>r.json()).then(list=>{$('credits').innerHTML='<p>위키미디어 공용에서 받은 퍼블릭 도메인·CC0 음원입니다. 눈바람과 종소리는 코드로 합성했어요.</p><ul>'+list.map(s=>`<li><a href="${s.page}" target="_blank" rel="noopener"></a> (${s.license})</li>`).join('')+'</ul>';
   [...$('credits').querySelectorAll('a')].forEach((a,i)=>a.textContent=list[i].title.replace(/\.[a-z0-9]+$/,''))}).catch(()=>{});
 
