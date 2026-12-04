@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>실사 트리</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#o{position:absolute;left:0;top:0}</style>
+<script>window.onerror=m=>{window.__err=String(m)};window.addEventListener('unhandledrejection',e=>{window.__err=String(e.reason)});window.READY=false;</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="o"></canvas>
+<script type="module">
+// 실사 트리: 사진·이미지 파일 없이 코드만으로 만든 3D 전나무.
+//  - 바늘잎 약 27만 개를 하나하나 놓고(인스턴싱), 전구 불빛이 주변 잎에 번지는 양을 미리 계산해 입힌다.
+//  - 유리·금속 오너먼트는 주변 불빛이 비치는 환경 반사, 마지막에 빛 번짐·비네트·필름 입자를 얹는다.
+// 웹(가로)·인스타(세로) 공용. 화면 비율에 맞춰 구도가 바뀌고, 16초 동안 만들어진 뒤에는 끝없이 이어진다.
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {run,cue} from './rt.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+let W=1080,H=1920,SS=2,land=false;const TAU=Math.PI*2,TW=1080;            // SS: 2배로 그려 줄여서 잎 가장자리를 매끈하게
+const HT=2.0,Y0=.42;                                 // 나무 키(m), 가장 아래 가지 높이
+const NEEDLE_GAP=.0017;                              // 잎 간격(m). 줄이면 더 빽빽하고 느려진다
+let seed=1225;
+const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const envR=y=>{const u=(y-Y0)/(HT-Y0);return u>=1?.03:.86*Math.pow(1-Math.max(0,u),.85)+.03}; // 높이별 나무 반지름
+
+/* ---------- 렌더러 ---------- */
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(1);renderer.setSize(W*SS,H*SS,false);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x040302);
+const camera=new THREE.PerspectiveCamera(30,W/H,.1,60);
+const U={lit:{value:-1},t:{value:0},scale:{value:H*SS/(2*Math.tan(15*Math.PI/180))}};
+
+/* ---------- 주변 불빛이 비치는 환경 (오너먼트 반사용, 코드로 만든 방) ---------- */
+{const es=new THREE.Scene();
+  es.add(new THREE.Mesh(new THREE.SphereGeometry(20,24,12),new THREE.MeshBasicMaterial({color:0x070504,side:THREE.BackSide})));
+  const sg=new THREE.SphereGeometry(1,10,8);
+  for(let i=0;i<190;i++){const a=rnd()*TAU,el=-.25+rnd()*1.1,r=2.2+rnd()*3,s=.025+rnd()*.06,k=5+rnd()*16;
+    const m=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({color:new THREE.Color(k,k*(.5+rnd()*.2),k*(.18+rnd()*.15))}));
+    m.position.set(Math.cos(a)*Math.cos(el)*r,Math.sin(el)*r+1,Math.sin(a)*Math.cos(el)*r);m.scale.setScalar(s);es.add(m)}
+  const win=new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.4),new THREE.MeshBasicMaterial({color:new THREE.Color(.9,1.1,1.6),side:THREE.DoubleSide}));
+  win.position.set(-4,2.2,3);win.lookAt(0,1,0);es.add(win);
+  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,.012).texture;pm.dispose()}
+
+/* ---------- 나무 뼈대: 줄기 → 가지 → 잔가지 → 더 잔가지 ---------- */
+const axes=[],tips=[];
+const at=(pts,s)=>{const f=s*(pts.length-1),i=Math.min(pts.length-2,f|0),k=f-i,a=pts[i],b=pts[i+1];return[[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k],norm([b[0]-a[0],b[1]-a[1],b[2]-a[2]])]};
+const curve=(p,d,l,n)=>{const o=[];for(let i=0;i<=n;i++){const s=i/n;o.push([p[0]+d[0]*l*s,p[1]+d[1]*l*s+l*.13*s*s,p[2]+d[2]*l*s])}return o};
+for(let y=Y0;y<HT-.1;){
+  const u=(y-Y0)/(HT-Y0),nb=Math.round(6+5*(1-u)+rnd()*2),off=rnd()*TAU;
+  for(let b=0;b<nb;b++){
+    const phi=off+b/nb*TAU+(rnd()-.5)*.5,L=envR(y)*(b&1?.58+.3*rnd():.84+.26*rnd()),yb=y+(rnd()-.5)*.03;
+    const el=-.12+.85*u+(rnd()-.5)*.15,sag=.3*(1-u)+.08,wob=(rnd()-.5)*.25,pts=[];
+    for(let i=0;i<=12;i++){const s=i/12,a=phi+wob*s*s;pts.push([Math.cos(a)*L*s,yb+L*(el*s-sag*s*s+.22*s*s*s),Math.sin(a)*L*s])}
+    axes.push({pts,r0:.004+.012*(1-u),r1:.0016,from:.3,led:0});if(u<.92)tips.push(pts[12]);
+    let side=1;
+    for(let d=.12*L+.03;d<L*.985;d+=.032*(.8+.4*rnd())){
+      const s=d/L,[p,T]=at(pts,s),N=norm(cross(T,[0,1,0])),l=(.36*L*(1-s)+.045)*(.75+.5*rnd());side=-side;
+      const tp=curve(p,norm([T[0]*.6+side*N[0]*.8,T[1]*.6-.12+.2*rnd(),T[2]*.6+side*N[2]*.8]),l,5);
+      axes.push({pts:tp,r0:.0022,r1:.0008,from:0,led:1});
+      if(l>.11)for(const f of[.35,.62,.85]){
+        const[q,Tq]=at(tp,f),s2=rnd()<.5?1:-1,N2=norm(cross(Tq,[0,1,0]));
+        axes.push({pts:curve(q,norm([Tq[0]*.65+s2*N2[0]*.75,Tq[1]*.65+.05,Tq[2]*.65+s2*N2[2]*.75]),l*(1-f)*.7+.03,3),r0:.0012,r1:.0006,from:0,led:0})}}}
+  y+=.034+.014*(1-u)+.03*(1-u)*rnd()}
+axes.push({pts:curve([0,HT-.16,0],[0,1,0],.2,4),r0:.006,r1:.002,from:0,led:0});
+
+/* ---------- 인스턴스 행렬: 단위 원통(밑이 원점, +Y로 뻗음)을 p에서 d 방향으로 세운다 ---------- */
+function setMat(A,i,p,d,len,r,ref){
+  let e1=cross(d,ref);if(Math.hypot(e1[0],e1[1],e1[2])<1e-4)e1=cross(d,[1,0,0]);e1=norm(e1);const e2=cross(e1,d),o=i*16;
+  A[o]=e1[0]*r;A[o+1]=e1[1]*r;A[o+2]=e1[2]*r;A[o+3]=0;A[o+4]=d[0]*len;A[o+5]=d[1]*len;A[o+6]=d[2]*len;A[o+7]=0;
+  A[o+8]=e2[0]*r;A[o+9]=e2[1]*r;A[o+10]=e2[2]*r;A[o+11]=0;A[o+12]=p[0];A[o+13]=p[1];A[o+14]=p[2];A[o+15]=1}
+
+/* ---------- 바늘잎 + 나뭇가지 ---------- */
+const MAXN=900000,nm=new Float32Array(MAXN*16),nc=new Float32Array(MAXN*3);let nN=0;
+const MAXW=110000,wm=new Float32Array(MAXW*16);let nW=0;
+const ledCand=[];
+for(const ax of axes){
+  const P=ax.pts;let acc=rnd()*NEEDLE_GAP,k=rnd()*100|0,total=0;
+  for(let i=0;i<P.length-1;i++)total+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1],P[i+1][2]-P[i][2]);
+  let run=0;
+  for(let i=0;i<P.length-1;i++){
+    const a=P[i],b=P[i+1],seg=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),T=norm([b[0]-a[0],b[1]-a[1],b[2]-a[2]]);
+    if(nW<MAXW){const s=run/total;setMat(wm,nW++,a,T,seg*1.02,ax.r0+(ax.r1-ax.r0)*s,[0,1,0])}
+    const Un=norm(cross(T,Math.abs(T[1])>.95?[1,0,0]:[0,1,0])),Vn=cross(T,Un);
+    for(;acc<seg&&nN<MAXN;acc+=NEEDLE_GAP*(.7+.6*rnd()),k++){
+      const s=(run+acc)/total;if(s<ax.from)continue;
+      const f=acc/seg,p=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f],th=k*2.39996+rnd()*.6;
+      const rad=norm([Un[0]*Math.cos(th)+Vn[0]*Math.sin(th),Un[1]*Math.cos(th)+Vn[1]*Math.sin(th)+.28,Un[2]*Math.cos(th)+Vn[2]*Math.sin(th)]);
+      const al=.95+(rnd()-.5)*.45-(s>.93?.5:0),ca=Math.cos(al),sa=Math.sin(al),d=norm([T[0]*ca+rad[0]*sa,T[1]*ca+rad[1]*sa,T[2]*ca+rad[2]*sa]);
+      setMat(nm,nN,p,d,.025*(.7+.55*rnd())*(s>.9?.75:1),.0013,T);
+      const ratio=Math.hypot(p[0],p[2])/Math.max(envR(p[1]),.06),ao=.14+.86*sm(.3,.95,ratio),v=rnd(),tipc=sm(.75,1,s)*.5,sh=ao*(.72+.28*Math.min(1,Math.max(0,d[1]+.6)));
+      nc[nN*3]=(.012+.03*v+.05*tipc)*sh;nc[nN*3+1]=(.058+.075*v+.08*tipc)*sh;nc[nN*3+2]=(.03+.035*v+.012*tipc)*sh;
+      if(ax.led&&k%37===0&&ratio>.5&&ratio<.93&&p[1]>.3)ledCand.push(p);
+      nN++}
+    acc-=seg;run+=seg}}
+
+/* ---------- 전구 자리: 서로 8.5cm 이상 떨어지게 고른다 ---------- */
+const leds=[];
+for(let i=ledCand.length-1;i>0;i--){const j=rnd()*(i+1)|0;[ledCand[i],ledCand[j]]=[ledCand[j],ledCand[i]]}
+for(const p of ledCand){if(leds.length>=340)break;if(leds.every(q=>(q[0]-p[0])**2+(q[1]-p[1])**2+(q[2]-p[2])**2>.085**2))leds.push(p)}
+
+/* ---------- 전구 빛이 잎에 번지는 양을 미리 계산 (전구마다 진짜 조명을 두면 너무 느리다) ---------- */
+const glow=new Float32Array(nN*3),CELL=.2,grid=new Map(),key=(x,y,z)=>(Math.floor(x/CELL)+50)*10000+(Math.floor(y/CELL)+50)*100+Math.floor(z/CELL)+50;
+// 색 전구 줄: 나무를 7바퀴 감는 전선에 빨강·초록·파랑·노랑·주황 전구가 차례로 달린다
+const spiral=(turns,yTop,yBot,ph,rf,sag,step)=>{const o=[];for(let th=0;th<TAU*turns;){const y=yTop-th/(TAU*turns)*(yTop-yBot),r=envR(y+.08)*rf+.02;o.push([Math.cos(th+ph)*r,y-sag*Math.abs(Math.sin(th*3.5)),Math.sin(th+ph)*r]);th+=step/Math.max(r,.05)}return o};
+const LCOL=[[1,.1,.08],[.1,1,.2],[.15,.35,1],[1,.8,.1],[1,.4,.05]],wire=spiral(7,1.86,.42,2.1,.86,.02,.02),cleds=[];
+for(let i=3;i<wire.length;i+=5){const q=wire[i].slice();q.c=LCOL[cleds.length%5];q[1]-=.012;cleds.push(q)}
+for(const p of leds.concat(cleds)){const k=key(p[0],p[1],p[2]);(grid.get(k)||grid.set(k,[]).get(k)).push(p)}
+for(let i=0;i<nN;i++){
+  const x=nm[i*16+12],y=nm[i*16+13],z=nm[i*16+14];let g=0,gr=0,gg=0,gb=0;
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){const L=grid.get(key(x+a*CELL,y+b*CELL,z+c*CELL));if(!L)continue;
+    for(const q of L){const d2=(q[0]-x)**2+(q[1]-y)**2+(q[2]-z)**2;if(d2<CELL*CELL){const f=1-Math.sqrt(d2)/CELL,a2=.012/(d2+.0007)*f*f;if(q.c){gr+=a2*q.c[0]*.9;gg+=a2*q.c[1]*.9;gb+=a2*q.c[2]*.9}else g+=a2}}}
+  glow[i*3]=g+gr;glow[i*3+1]=g*.62+gg;glow[i*3+2]=g*.26+gb}
+
+const ngeo=new THREE.CylinderGeometry(.35,1,1,4,1,true);ngeo.translate(0,.5,0);
+ngeo.setAttribute('aGlow',new THREE.InstancedBufferAttribute(glow,3));
+const nmat=new THREE.MeshStandardMaterial({roughness:.5,metalness:0,envMapIntensity:.25});
+nmat.onBeforeCompile=sh=>{sh.uniforms.uLit=U.lit;
+  sh.vertexShader='attribute vec3 aGlow;varying vec3 vGlow;varying float vH;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGlow=aGlow;vH=instanceMatrix[3].y;');
+  sh.fragmentShader='varying vec3 vGlow;varying float vH;uniform float uLit;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vGlow*diffuseColor.rgb*(1.-smoothstep(uLit,uLit+.12,vH));')};
+const needles=new THREE.InstancedMesh(ngeo,nmat,nN);needles.instanceMatrix.array.set(nm.subarray(0,nN*16));
+needles.instanceColor=new THREE.InstancedBufferAttribute(nc.subarray(0,nN*3),3);needles.frustumCulled=false;scene.add(needles);
+const wgeo=new THREE.CylinderGeometry(1,1,1,5,1,true);wgeo.translate(0,.5,0);
+const wood=new THREE.InstancedMesh(wgeo,new THREE.MeshStandardMaterial({color:0x2a1a10,roughness:.9,envMapIntensity:.3}),nW);
+wood.instanceMatrix.array.set(wm.subarray(0,nW*16));wood.frustumCulled=false;scene.add(wood);
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.012,.05,HT,12),new THREE.MeshStandardMaterial({color:0x2a1a10,roughness:.95,envMapIntensity:.3}));trunk.position.y=HT/2;scene.add(trunk);
+
+/* ---------- 전구 (빛나는 점) + 바닥에 비친 전구 ---------- */
+const ledGeo=new THREE.BufferGeometry();
+ledGeo.setAttribute('position',new THREE.Float32BufferAttribute(leds.flat(),3));
+ledGeo.setAttribute('aPh',new THREE.Float32BufferAttribute(leds.map(()=>rnd()),1));
+const ledMat=(size,inten)=>new THREE.ShaderMaterial({uniforms:{uLit:U.lit,uT:U.t,uScale:U.scale,uSize:{value:size},uInt:{value:inten}},
+  vertexShader:`attribute float aPh;uniform float uLit,uT,uScale,uSize;varying float vI;
+    void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+      float on=1.-smoothstep(uLit,uLit+.1,position.y),flash=1.+2.5*exp(-max(uLit-position.y,0.)*5.);
+      float tw=1.+.4*sin(uT*(2.+aPh*3.)+aPh*40.)*step(.8,fract(aPh*7.3));
+      vI=on*flash*tw;gl_PointSize=uSize*uScale/-mv.z;}`,
+  fragmentShader:`uniform float uInt;varying float vI;
+    void main(){float d=length(gl_PointCoord-.5)*2.;float a=exp(-d*d*9.)+.22*exp(-d*d*2.2);if(d>1.)discard;
+      gl_FragColor=vec4(vec3(1.,.66,.3)*a*vI*uInt,1.);}`,
+  blending:THREE.AdditiveBlending,depthWrite:false,transparent:true});
+scene.add(new THREE.Points(ledGeo,ledMat(.034,4)));
+{// 색 전구(빛나는 점) + 전선
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(cleds.flat(),3));g.setAttribute('aCol',new THREE.Float32BufferAttribute(cleds.flatMap(q=>q.c),3));g.setAttribute('aPh',new THREE.Float32BufferAttribute(cleds.map((_,i)=>i%5),1));
+  const pts=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{uLit:U.lit,uT:U.t,uScale:U.scale},
+    vertexShader:`attribute vec3 aCol;attribute float aPh;uniform float uLit,uT,uScale;varying vec3 vC;
+      void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float on=1.-smoothstep(uLit,uLit+.1,position.y),flash=1.+2.*exp(-max(uLit-position.y,0.)*5.);
+        float blink=.7+.3*sin(uT*1.6+aPh*1.2566);vC=aCol*on*flash*blink;gl_PointSize=.046*uScale/-mv.z;}`,
+    fragmentShader:`varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=exp(-d*d*7.)+.3*exp(-d*d*2.);gl_FragColor=vec4((vC*3.6+vec3(.6)*exp(-d*d*60.)*step(.01,vC.r+vC.g+vC.b))*a,1.);}`,
+    blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));pts.frustumCulled=false;scene.add(pts);
+  const w=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wire.filter((_,i)=>i%3===0).map(q=>new THREE.Vector3(...q))),1600,.0028,5),new THREE.MeshStandardMaterial({color:0x0c2414,roughness:.6}));scene.add(w)}
+{// 반짝이 모루: 가는 금속 술이 빽빽하게 달린 줄. 금색·빨강·은색이 구간마다 바뀌고 군데군데 반짝인다
+  const path=spiral(5.3,1.8,.5,.4,.97,.05,.004),N=path.length*5,tm=new Float32Array(N*16),tc=new Float32Array(N*3),TC=[[1,.78,.3],[.95,.12,.14],[.92,.94,1]],sp=[];let n=0;
+  for(let i=0;i<path.length;i++){const a=path[i],b=path[Math.min(path.length-1,i+1)],T=norm([b[0]-a[0],b[1]-a[1],b[2]-a[2]+1e-6]),Un=norm(cross(T,[0,1,0])),Vn=cross(T,Un),c=TC[(i/260|0)%3];
+    for(let k=0;k<5;k++){const th=rnd()*TAU,d=norm([Un[0]*Math.cos(th)+Vn[0]*Math.sin(th)+T[0]*(rnd()-.5)*.7,Un[1]*Math.cos(th)+Vn[1]*Math.sin(th)-.25,Un[2]*Math.cos(th)+Vn[2]*Math.sin(th)+T[2]*(rnd()-.5)*.7]),v=.55+.6*rnd();
+      setMat(tm,n,a,d,.022+.022*rnd(),.0016,T);tc[n*3]=c[0]*v;tc[n*3+1]=c[1]*v;tc[n*3+2]=c[2]*v;n++}
+    if(i%9===0)sp.push(a[0]*1.03,a[1],a[2]*1.03)}
+  const tg=new THREE.BoxGeometry(2,1,.15);tg.translate(0,.5,0);
+  const tin=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({metalness:1,roughness:.22,envMapIntensity:3.2,side:THREE.DoubleSide}),n);tin.instanceMatrix.array.set(tm.subarray(0,n*16));tin.instanceColor=new THREE.InstancedBufferAttribute(tc.subarray(0,n*3),3);tin.frustumCulled=false;scene.add(tin);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));g.setAttribute('aPh',new THREE.Float32BufferAttribute(Array.from({length:sp.length/3},()=>rnd()),1));
+  const glint=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{uLit:U.lit,uT:U.t,uScale:U.scale},
+    vertexShader:`attribute float aPh;uniform float uLit,uT,uScale;varying float vI;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+      vI=pow(max(0.,sin(uT*(2.5+aPh*4.)+aPh*60.)),14.)*(.25+.75*(1.-smoothstep(uLit,uLit+.1,position.y)));gl_PointSize=.07*uScale/-mv.z;}`,
+    fragmentShader:`varying float vI;void main(){vec2 p=abs(gl_PointCoord-.5)*2.;float a=exp(-p.x*p.x*900.)*exp(-p.y*p.y*6.)+exp(-p.y*p.y*900.)*exp(-p.x*p.x*6.)+exp(-dot(p,p)*30.);gl_FragColor=vec4(vec3(1.,.95,.85)*a*vI*2.2,1.);}`,
+    blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));glint.frustumCulled=false;scene.add(glint)}
+
+
+/* ---------- 장식: 빨강·초록·흰색 공, 줄무늬 공, 지팡이 사탕, 리본, 진주 갈런드 ---------- */
+const stripeTex=(a,b,n,diag)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=b;x.fillRect(0,0,256,256);x.fillStyle=a;
+  if(diag){x.translate(128,128);x.rotate(-.75);for(let i=-n;i<n;i+=2)x.fillRect(i*(256/n),-300,256/n,600)}else for(let i=0;i<n;i+=2)x.fillRect(0,i*256/n,256,256/n);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+const gloss=o=>new THREE.MeshPhysicalMaterial({roughness:.12,metalness:0,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.9,...o});
+const RED=0xb00f1c,GRN=0x0d6a33,WHT=0xf2efe8;
+const OM=[gloss({color:RED,metalness:.85}),gloss({color:GRN,metalness:.85}),gloss({color:WHT,roughness:.28}),gloss({map:stripeTex('#c01522','#f4f1ea',8)}),gloss({color:RED,metalness:.85}),
+  gloss({color:0xc9962e,metalness:1,roughness:.16}),gloss({map:stripeTex('#0d6a33','#f4f1ea',10)}),gloss({color:0x7a0b14,roughness:.8,clearcoat:0}),gloss({color:GRN,metalness:.85}),gloss({color:WHT,roughness:.28})];
+const capMat=new THREE.MeshStandardMaterial({color:0xd1a84a,metalness:1,roughness:.3,envMapIntensity:1.5});
+const sgeo=new THREE.SphereGeometry(1,48,32),cgeo=new THREE.CylinderGeometry(.22,.26,.3,16),placed=[];
+// 지팡이 사탕
+const caneCurve=new THREE.CatmullRomCurve3([[0,-.115,0],[0,-.05,0],[0,0,0],[.007,.016,0],[.022,.023,0],[.037,.016,0],[.044,0,0],[.044,-.012,0]].map(p=>new THREE.Vector3(...p)));
+const caneGeo=new THREE.TubeGeometry(caneCurve,48,.0068,10),caneTex=stripeTex('#c01522','#f6f3ec',6,true);caneTex.repeat.set(5,1);
+const caneMat=gloss({map:caneTex,roughness:.2}),caneMat2=(()=>{const t=stripeTex('#0d6a33','#f6f3ec',6,true);t.repeat.set(5,1);return gloss({map:t,roughness:.2})})();
+// 리본
+const bowMat=new THREE.MeshStandardMaterial({color:0xa80f1c,roughness:.5,envMapIntensity:.8}),bowW=new THREE.MeshStandardMaterial({color:0xeeeae0,roughness:.5,envMapIntensity:.8});
+const loopGeo=new THREE.TorusGeometry(.028,.009,8,22),knotGeo=new THREE.SphereGeometry(.012,12,10),tailGeo=new THREE.BoxGeometry(.017,.07,.004);
+const bow=mat=>{const g=new THREE.Group();for(const sd of[-1,1]){const l=new THREE.Mesh(loopGeo,mat);l.position.x=sd*.028;l.rotation.z=sd*.5;l.scale.set(1,.62,.6);g.add(l);
+  const tl=new THREE.Mesh(tailGeo,mat);tl.position.set(sd*.016,-.04,0);tl.rotation.z=sd*.38;g.add(tl)}g.add(new THREE.Mesh(knotGeo,mat));return g};
+for(let i=tips.length-1;i>0;i--){const j=rnd()*(i+1)|0;[tips[i],tips[j]]=[tips[j],tips[i]]}
+let nBall=0,nExtra=0;
+for(const p of tips){
+  const isBall=nBall<74;if(!isBall&&nExtra>=34)break;
+  if(placed.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])<(isBall?.15:.12)))continue;placed.push(p);
+  if(isBall){nBall++;const r=.028+.024*rnd()*(1-(p[1]-Y0)/HT),m=new THREE.Mesh(sgeo,OM[nBall%OM.length]);
+    m.position.set(p[0]*.95,p[1]-r-.022,p[2]*.95);m.scale.setScalar(r);m.rotation.set(rnd()*.6,rnd()*6,rnd()*.6);scene.add(m);
+    const c=new THREE.Mesh(cgeo,capMat);c.position.set(p[0]*.95,p[1]-.022+r*.08,p[2]*.95);c.scale.setScalar(r);scene.add(c)}
+  else if(nExtra++%2){const m=new THREE.Mesh(caneGeo,nExtra%4===1?caneMat2:caneMat);m.position.set(p[0]*.96,p[1]-.03,p[2]*.96);m.rotation.y=Math.atan2(p[0],p[2])+1.2+rnd();m.scale.setScalar(1.25);scene.add(m)}
+  else{const g=bow(nExtra%8===0?bowW:bowMat);g.position.set(p[0]*.99,p[1]-.012,p[2]*.99);g.rotation.y=Math.atan2(p[0],p[2]);g.scale.setScalar(1.5);scene.add(g)}}
+// 진주 갈런드: 나무를 6바퀴 감아 내려오는 구슬 줄
+{const pts=[];for(let th=0;th<TAU*6.2;){const y=1.9-th/(TAU*6.2)*1.5,r=envR(y+.08)*.9+.02;pts.push([Math.cos(th)*r,y-.035*Math.abs(Math.sin(th*3.5)),Math.sin(th)*r]);th+=.021/Math.max(r,.05)}
+  const pearls=new THREE.InstancedMesh(new THREE.SphereGeometry(.0095,12,10),gloss({color:0xf6f1e6,roughness:.22,envMapIntensity:1.5}),pts.length),M=new THREE.Matrix4();
+  pts.forEach((q,i)=>{M.makeTranslation(q[0],q[1],q[2]);pearls.setMatrixAt(i,M)});pearls.frustumCulled=false;scene.add(pearls)}
+
+/* ---------- 꼭대기 별 ---------- */
+const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i&1?.042:.1;sh[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+const starMat=new THREE.MeshPhysicalMaterial({color:0xd9a93a,metalness:1,roughness:.22,envMapIntensity:2,emissive:0xffa63a,emissiveIntensity:0});
+const star=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.016,bevelEnabled:true,bevelThickness:.014,bevelSize:.012,bevelSegments:3}),starMat);
+star.geometry.center();star.position.set(0,HT+.1,0);scene.add(star);
+const sgl=new THREE.BufferGeometry();sgl.setAttribute('position',new THREE.Float32BufferAttribute([0,HT+.1,0],3));sgl.setAttribute('aPh',new THREE.Float32BufferAttribute([.1],1));
+const starGlow=ledMat(.42,0);starGlow.uniforms.uLit={value:99};starGlow.depthTest=false;scene.add(new THREE.Points(sgl,starGlow));
+
+/* ---------- 바닥·바구니·선물 ---------- */
+const radial=(stops)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);stops.forEach(([p,col])=>g.addColorStop(p,col));x.fillStyle=g;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)};
+const floor=new THREE.Mesh(new THREE.CircleGeometry(40,64),new THREE.MeshStandardMaterial({color:0x0b0705,roughness:.26,envMapIntensity:.4,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.renderOrder=-2;scene.add(floor);
+const pool=new THREE.Mesh(new THREE.PlaneGeometry(4.4,4.4),new THREE.MeshBasicMaterial({map:radial([[0,'rgba(255,170,90,.2)'],[.4,'rgba(255,150,70,.07)'],[1,'rgba(255,140,60,0)']]),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));
+pool.rotation.x=-Math.PI/2;pool.position.y=.002;pool.renderOrder=-1;scene.add(pool);
+const blob=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshBasicMaterial({map:radial([[0,'rgba(0,0,0,.85)'],[.5,'rgba(0,0,0,.5)'],[1,'rgba(0,0,0,0)']]),transparent:true,depthWrite:false}));
+blob.rotation.x=-Math.PI/2;blob.position.y=.004;scene.add(blob);
+{const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,512,64);
+  for(let i=0;i<64;i++){x.fillStyle=i&1?'#b0b0b0':'#585858';x.fillRect(i*8,0,6,64)}for(let j=0;j<8;j++){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,j*8,512,2)}
+  const bt=new THREE.CanvasTexture(c);bt.wrapS=bt.wrapT=THREE.RepeatWrapping;bt.repeat.set(3,3);
+  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.3,64),new THREE.MeshStandardMaterial({color:0x8a6b47,roughness:.85,bumpMap:bt,bumpScale:2.5,envMapIntensity:.4}));pot.position.y=.15;scene.add(pot)}
+const gift=(x,z,w,h,d,col,rib,ry)=>{const g=new THREE.Group(),rm=new THREE.MeshStandardMaterial({color:rib,roughness:.28,metalness:.85,envMapIntensity:1.4});
+  g.add(new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,.008),new THREE.MeshStandardMaterial({color:col,roughness:.62,envMapIntensity:.5})),
+    new THREE.Mesh(new RoundedBoxGeometry(w*1.012,h*1.012,d*.13,2,.004),rm),new THREE.Mesh(new RoundedBoxGeometry(w*.13,h*1.012,d*1.012,2,.004),rm));
+  g.position.set(x,h/2,z);g.rotation.y=ry;scene.add(g);
+  const sb=new THREE.Mesh(new THREE.PlaneGeometry(w*2.1,d*2.1),blob.material);sb.rotation.x=-Math.PI/2;sb.position.set(x,.005,z);scene.add(sb)};
+gift(-.5,.52,.34,.24,.3,0x6b0f17,0xc9a24a,.35);gift(.42,.62,.26,.34,.26,0x8f7a5c,0x8c1a22,-.4);gift(.74,.2,.3,.18,.3,0x183a2a,0xc9a24a,.9);
+gift(-.86,.12,.24,.2,.24,0xb9925a,0xe8e2d4,-.2);gift(.02,.78,.22,.15,.3,0x1c2742,0xd9d9d9,.15);
+
+/* ---------- 조명 ---------- */
+scene.add(new THREE.HemisphereLight(0x3a4764,0x130b06,.22));scene.fog=new THREE.FogExp2(0x040302,.085);
+const moon=new THREE.DirectionalLight(0xb6ccff,.42);moon.position.set(-2.5,3,3.5);scene.add(moon);
+const warm=new THREE.PointLight(0xffa35a,0,5,2);warm.position.set(0,.75,.7);scene.add(warm);
+
+/* ---------- 배경·앞쪽 보케 (초점이 나간 불빛) ---------- */
+const bk=[],bc=[],bs=[];
+for(let i=0;i<130;i++){const far=i<122;bk.push(far?(rnd()-.5)*17:(rnd()<.5?-1:1)*(.3+rnd()*.2),far?rnd()*5.2-.3:.3+rnd()*2,far?-4-rnd()*4:3.4+rnd()*.8);
+  const k=(far?.02+rnd()*.06:.008+rnd()*.012),w=rnd();bc.push(k,k*(w<.75?.55+rnd()*.2:.3),k*(.16+rnd()*.14));bs.push(far?.14+rnd()*.34:.3+rnd()*.25)}
+const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(bk,3));bg.setAttribute('aCol',new THREE.Float32BufferAttribute(bc,3));bg.setAttribute('aSize',new THREE.Float32BufferAttribute(bs,1));
+const bokeh=new THREE.Points(bg,new THREE.ShaderMaterial({uniforms:{uScale:U.scale,uGain:{value:.4},uNear:{value:1}},
+  vertexShader:`attribute vec3 aCol;attribute float aSize;uniform float uScale,uNear;varying vec3 vC;void main(){vC=aCol*(position.z>0.?uNear:1.);vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*uScale/-mv.z;}`,
+  fragmentShader:`uniform float uGain;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.72,d)*(.55+.45*smoothstep(.4,.9,d));gl_FragColor=vec4(vC*a*uGain,1.);}`,
+  blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));bokeh.frustumCulled=false;scene.add(bokeh);
+
+/* ---------- 후처리: 빛 번짐 → 톤 매핑 → 색 번짐·비네트·필름 입자 ---------- */
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
+const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(W*SS,H*SS,{type:THREE.HalfFloatType}));
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W*SS,H*SS),.34,.7,.92));
+composer.addPass(new OutputPass());
+const fin=new ShaderPass({uniforms:{tDiffuse:{value:null},uT:U.t},
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float uT;varying vec2 vUv;
+    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT*7.13)*43758.5453);}
+    void main(){vec2 c=vUv-.5;float r2=dot(c,c);vec2 o=c*r2*.01;
+      vec3 col=vec3(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b);
+      col*=mix(1.,.42,smoothstep(.08,.6,r2));col+=(h(floor(gl_FragCoord.xy/2.))-.5)*.04;gl_FragColor=vec4(col,1.);}`});
+composer.addPass(fin);
+
+/* ---------- 산타 썰매: 금빛 실루엣이 나무 뒤 하늘을 지나간다 ---------- */
+const santa=(()=>{const c=document.createElement('canvas');c.width=1280;c.height=320;const x=c.getContext('2d'),K=3.4;
+  const P=f=>{const p=new Path2D();f(p);return p},T2=Math.PI*2;
+  const DEER=[P(p=>p.ellipse(0,0,13,5.5,0,0,T2)),P(p=>{p.moveTo(8,-4);p.lineTo(14,-14);p.lineTo(18,-12);p.lineTo(12,2);p.closePath()}),P(p=>p.ellipse(18,-14,5,3,-.2,0,T2)),P(p=>p.ellipse(-13,-3,2.5,1.6,0,0,T2))];
+  const ANT=new Path2D('M16,-16 L13,-24 M14.5,-20 L11,-21 M17,-16.5 L17,-25 M17,-21 L20,-23');
+  const SL=[new Path2D('M-25,-15 L-21,6 L18,6 Q29,6 29,-7 L25,-7 Q24,0 15,0 L-13,0 L-17,-15 Z'),P(p=>p.ellipse(-17,-13,7,9,0,0,T2)),P(p=>p.ellipse(-4,-8,8,9,0,0,T2)),P(p=>p.arc(-2,-19,4.5,0,T2)),
+    P(p=>{p.moveTo(-6.5,-21);p.lineTo(2.5,-21.5);p.lineTo(-11,-31);p.closePath()}),P(p=>p.arc(-11.5,-31,2,0,T2))];
+  const RUN=new Path2D('M-25,11 L20,11 Q30,11 30,2 M-14,6 L-14,11 M12,6 L12,11 M2,-10 L12,-8');
+  x.shadowColor='#ffb648';x.shadowBlur=14;x.fillStyle=x.strokeStyle='#ffe2a8';x.lineCap='round';
+  for(let i=0;i<70;i++){const u=rnd();x.globalAlpha=(1-u)*.9;x.beginPath();x.arc(150-u*140,170+(rnd()-.5)*50*(.3+u),1+rnd()*2.6,0,T2);x.fill()} // 불꽃 꼬리
+  x.globalAlpha=1;
+  const at=(xl,yo,f)=>{x.save();x.translate(250+xl*K,170+yo*K);x.scale(K,K);f();x.restore()};
+  x.lineWidth=.9;x.beginPath();x.moveTo(250+12*K,170-8*K);for(let j=0;j<5;j++)x.lineTo(250+(68+j*36)*K,170+(Math.sin(j*1.3)*5-5)*K);x.stroke();
+  at(0,0,()=>{for(const p of SL)x.fill(p);x.lineWidth=1.6;x.stroke(RUN)});
+  for(let j=0;j<5;j++)at(62+j*36,Math.sin(j*1.3)*5,()=>{for(const p of DEER)x.fill(p);x.lineWidth=1.3;x.stroke(ANT);x.lineWidth=1.9;x.beginPath();
+    for(let q=0;q<4;q++){const bx=q<2?7:-8,a=.5*Math.sin(j*.8+(q&1)*1.6)+(q<2?.35:-.35);x.moveTo(bx,3);x.lineTo(bx+Math.sin(a)*11,3+Math.cos(a)*11)}x.stroke();
+    if(j===4){x.fillStyle='#ff4a3a';x.shadowColor='#ff2a1a';x.shadowBlur=18;x.beginPath();x.arc(23,-13.5,2.4,0,T2);x.fill();x.fill()}});
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.425),new THREE.MeshBasicMaterial({map:t,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,color:new THREE.Color(.95,.9,.8)}));
+  m.visible=false;scene.add(m);return m})();
+
+/* ---------- 필기체 문구: 펜이 지나간 만큼만 드러난다 ---------- */
+const OC=document.getElementById('o'),OX=OC.getContext('2d'),TY=96,TH=400;
+const txt=document.createElement('canvas');txt.width=TW;txt.height=TH;const mk=document.createElement('canvas');mk.width=TW;mk.height=TH;const MX=mk.getContext('2d');
+let tx0=TW,tx1=0;const colY=new Float32Array(TW);
+{const x=txt.getContext('2d');let fs=170;x.textAlign='center';x.textBaseline='middle';
+  const F=()=>x.font=`700 ${fs}px "Snell Roundhand","Apple Chancery","Brush Script MT",cursive`;F();while(x.measureText('Merry Christmas').width>800&&fs>60){fs-=4;F()}
+  x.fillStyle='#fff';x.fillText('Merry Christmas',TW/2,TH/2);
+  const im=x.getImageData(0,0,TW,TH).data;
+  for(let X=0;X<TW;X++){let sy=0,n=0;for(let y=0;y<TH;y+=2){const a=im[(y*TW+X)*4+3];if(a>40){sy+=y*a;n+=a}}colY[X]=n?sy/n:-1;if(n){tx0=Math.min(tx0,X);tx1=X}}
+  const g=x.createLinearGradient(0,TH*.25,0,TH*.75);g.addColorStop(0,'#fff8e2');g.addColorStop(1,'#f3c56a');x.globalCompositeOperation='source-in';x.fillStyle=g;x.fillRect(0,0,TW,TH)}
+function drawText(t){
+  OX.setTransform(1,0,0,1,0,0);OX.clearRect(0,0,OC.width,OC.height);const p=Math.min(1,Math.max(0,(t-5.6)/3.3));if(p<=0)return;
+  {const bw=land?Math.min(W*.4,H*.95)*SS:W*SS,k=bw/TW;OX.setTransform(k,0,0,k,land?(W*.43*SS-bw)/2+W*.03*SS:0,land?H*SS*.47-(TY+TH/2+30)*k:0)}
+  const fx=tx0-10+(tx1-tx0+80)*p;
+  MX.globalCompositeOperation='source-over';MX.clearRect(0,0,TW,TH);MX.drawImage(txt,0,0);
+  if(p<1){MX.globalCompositeOperation='destination-in';const g=MX.createLinearGradient(fx-46,0,fx,0);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');MX.fillStyle=g;MX.fillRect(0,0,TW,TH)}
+  OX.save();OX.shadowColor='rgba(255,170,70,.95)';OX.shadowBlur=30;OX.drawImage(mk,0,TY);OX.shadowBlur=9;OX.shadowColor='rgba(60,20,0,.8)';OX.drawImage(mk,0,TY);OX.restore();
+  if(p<1){ // 펜 끝의 불빛과 떨어지는 금가루
+    OX.globalCompositeOperation='lighter';
+    for(let k=0;k<16;k++){const X=Math.round(Math.min(tx1,Math.max(tx0,fx-22-k*9))),cy=colY[X]<0?TH/2:colY[X],h1=Math.sin(X*12.9898+k*78.233)*43758.5453,j=h1-Math.floor(h1),r=k?2.5*(1-k/16)+1:26;
+      const px=X+(k?(j-.5)*26:0),py=TY+cy+(k?k*k*.35+(j-.5)*30:0),g=OX.createRadialGradient(px,py,0,px,py,r*2.2);
+      g.addColorStop(0,`rgba(255,244,210,${k?.9*(1-k/16):1})`);g.addColorStop(.3,'rgba(255,190,90,.5)');g.addColorStop(1,'rgba(255,170,60,0)');OX.fillStyle=g;OX.fillRect(px-r*2.2,py-r*2.2,r*4.4,r*4.4)}
+    OX.globalCompositeOperation='source-over'}
+  const a2=sm(9.1,10,t);if(a2>0){OX.save();OX.globalAlpha=a2;OX.fillStyle='#f1dcab';OX.shadowColor='rgba(255,170,70,.8)';OX.shadowBlur=14;OX.font='500 46px "Didot","Bodoni 72",serif';OX.textAlign='center';OX.textBaseline='middle';
+    [...'2026'].forEach((ch,i)=>OX.fillText(ch,TW/2+(i-1.5)*46,TY+TH-78));OX.shadowBlur=0;OX.fillRect(TW/2-190,TY+TH-79,80*a2,1.5);OX.fillRect(TW/2+190-80*a2,TY+TH-79,80*a2,1.5);OX.restore()}}
+
+/* ---------- 시간표: 0~1초 달빛 속 어두운 나무 → 1~4.3초 아래부터 불이 켜짐 → 4.3초 별 점등 → 끝까지 천천히 다가감 ---------- */
+let pass=-1;
+function render(t){
+  const e=sm(0,16,t),L=Math.max(0,t-16),sway=sm(0,4,L)*Math.sin(L*TAU/24),lit=sm(1,4.3,t),starOn=sm(4.3,4.9,t),flash=Math.exp(-Math.max(0,t-4.4)*2.2)*(t>4.3?1:0);
+  U.t.value=t;U.lit.value=-.2+lit*(HT+.5);
+  const ang=-.27+.47*e+.05*sway,dist=land?5.5-.4*e:7.4-.5*e;camera.position.set(Math.sin(ang)*dist,(land?1.12:1.3)+.12*e,Math.cos(ang)*dist);camera.lookAt(0,land?1.16:1.25,0);
+  {// 산타: 9.6초에 처음 지나가고, 그 뒤 24초마다 다시 지나간다
+    const dur=land?6.5:5,n=t<9.6?-1:Math.floor((t-9.6)/24),u=n<0?-1:((t-9.6)%24)/dur,x0=land?-6.2:-3.4,x1=land?4:3.4;santa.visible=u>0&&u<1;
+    if(santa.visible){if(n!==pass){pass=n;cue('sleigh')}const sx=x0+(x1-x0)*u,sy=(land?1.75:1.62)+.34*Math.sin(u*Math.PI)+.05*Math.sin(t*5);santa.position.set(sx*Math.cos(ang)-3.3*Math.sin(ang),sy,-3.3*Math.cos(ang)-sx*Math.sin(ang));santa.rotation.set(0,ang,.12*Math.cos(u*Math.PI)+.04*Math.sin(t*5))}}
+  drawText(t);
+  warm.intensity=1.1*lit;pool.material.opacity=lit;bokeh.material.uniforms.uGain.value=.35+.65*lit;
+  starMat.emissiveIntensity=starOn*(.45+2*flash);starGlow.uniforms.uInt.value=starOn*(.4+2.5*flash);star.rotation.y=-ang+.25*Math.sin(t*.4);
+  composer.render()}
+function resize(w,h,pr){W=w;H=h;SS=pr;land=W>H;renderer.setSize(W*SS,H*SS,false);composer.setSize(W*SS,H*SS);OC.width=W*SS;OC.height=H*SS;OC.style.width=W+'px';OC.style.height=H+'px';
+  U.scale.value=H*SS/(2*Math.tan(15*Math.PI/180));bokeh.material.uniforms.uNear.value=land?0:1;
+  camera.aspect=W/H;if(land)camera.setViewOffset(W,H,-W*.15,0,W,H);else camera.clearViewOffset();camera.updateProjectionMatrix()}
+run({build:16,loop:24,render,resize});
+</script>
+</body>
+</html>

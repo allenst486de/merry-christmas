@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>글자 트리</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block}</style>
+<script>window.onerror=m=>{window.__err=String(m)};window.addEventListener('unhandledrejection',e=>{window.__err=String(e.reason)});window.READY=false;</script>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="글자로 만든 크리스마스 트리"></canvas>
+<script type="module" id="src">
+// 글자 트리: 트리·별·장식·산타·눈이 모두 글자. 원본 01_글자트리/tree.py 를 Canvas 2D 로 옮긴 것.
+// 아래 코드 창에는 이 파일 자신의 소스가 흐른다(한글이 든 줄은 빼고).
+import {run, cue} from './rt.js';
+import {mulberry} from './parts.js';
+
+const BUILD = 11, LOOP = 24, SEED = 2026;
+const TIERS = [5, 6, 8, 9, 10, 13];
+const TREE_HALF = 46, TIER_OVERLAP = 0.68, ENVELOPE_POW = 0.85, JAG = 1.3;
+const LIGHT_DEG = 40, LUM_BASE = 0.26, LUM_GAIN = 0.66, FILL = 0.30, TOOTH = 4;
+const SHADE = [0.50, 0.70, 0.88], BOUGH = 0.07, NOISE = 0.07;
+const LEVEL_AT = [0.10, 0.31, 0.53, 0.78, 1.00];
+const LEVEL_CUTS = [0.20, 0.42, 0.64, 0.96];
+const LEVEL_CHARS = [".'`,", ':;-~"', '+=<>/\\', '{}[]()01*', '#%&@$'];
+const TRUNK_CHARS = '|#%#%|', TRUNK_ROWS = 4;
+const TURNS = 5, SAG = 0.22, GARLAND_HALF = 0.06, BULB_EVERY = 4;
+const SPIRAL_START = [0.5, 1.7, 2.8, 3.8, 4.7];
+const SPIRAL_LEN = [1.2, 1.1, 1.0, 0.9, 0.8];
+const HEAD_R = 110, SPREAD = 300, SPREAD_MAX = 150;
+const FADE_IN = 0.2, FADE_FROM = 0.4, FLASH_TAU = 0.18;
+const MAX_TWINKLE = 10, SPARKLE_RATE = 30, TW_LEN = 0.25;
+const ORN_ART = ['/@@\\', '\\@@/'];
+const ORN_SHADE = [[1.15, 1.05, 0.9, 0.75], [0.95, 0.9, 0.75, 0.6]];
+const ORN_COUNT = 36, ORN_GAP = 58;
+const STAR_ROWS = 9, STAR_HALF = 7, STAR_FAT = 0.75;
+const STAR_CHARS = ".'+*#@", STAR_CUTS = [0.05, 0.12, 0.22, 0.38, 0.60];
+const STAR_RAYS = 14, STAR_RAY_LEN = 140;
+const T_FLY = 5.5, T_STAR = 5.7, T_CALM = 6.3;
+const T_SNOW_MID = 6.0, T_SNOW_NEAR = 7.0;
+const T_TYPE = 8.0, TYPE_STEP = 0.1, T_YEAR = 9.7, YEAR_STEP = 0.12, T_RULE = 9.9;
+const T_CURSOR_BLINK = 10.3, T_CURSOR_END = 11.0;
+const T_SANTA0 = 10.4, SANTA_DUR = 3.6, WAVE0 = 11.5, WAVE1 = 13.0;
+const T_PILE0 = 2.0, T_PILE1 = 10.5;
+const SLEIGH = [
+  '   .&&&&.   ,o        ',
+  '  &&&&&&&& (@@)       ',
+  '  &&&&&&&&(@@@@)  ,_  ',
+  ' \\&&&&&&&&@@@@@@\\ ))  ',
+  ' |################//  ',
+  '  \\##############/    ',
+  '   _|_________|__,    ',
+  "  `==============='   "];
+const DEER = [
+  '         \\|/  ',
+  "        _(')> ",
+  ' ,______/ /   ',
+  '/(#######/    ',
+  '  \\#####/     ',
+  '  //   \\\\     ',
+  ' //     \\\\    '];
+const DEER_COUNT = 4, REIN_ROW = 3, SANTA_ARC = 12, SANTA_BOB = 6;
+const TRAIL_COUNT = 220, TRAIL_CHARS = "*+.'";
+const LINE1 = 'MERRY CHRISTMAS', LINE2 = '2026';
+const SNOW = [
+  [".'", 11, 190, '#8FA3C8', 0.55, 55, 6, 4.0, 0],
+  ['*+.', 15, 120, '#C9D6F2', 0.75, 105, 12, 3.0, 0],
+  ['*+', 24, 18, '#FFFFFF', 0.60, 185, 20, 2.4, 1.2]];
+const MOUND_HALF = 40, MOUND_H = 1.2, CAP_CHARS = ".'*", CAP_ODDS = [0.30, 0.12];
+const MINI_TREE = ['    *    ', '   /#\\   ', '  /#o#\\  ', '  /###\\  ', ' /#o##o\\ ', '/#######\\', '   |#|   '];
+const GIFT_A = ['  .\\/.  ', '.-=||=-.', '|  ||  |', '|__||__|'];
+const GIFT_B = [' _\\/_ ', '|-||-|', '|_||_|'];
+
+const TAU = Math.PI * 2;
+const clamp = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const easeOut = x => 1 - (1 - clamp(x)) ** 3;
+const easeIn = x => clamp(x) ** 3;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const css = (c, a = 1) => `rgba(${c.map(v => Math.round(clamp(v) * 255)).join()},${a})`;
+const FONT = 'Menlo,Consolas,"DejaVu Sans Mono","Courier New",monospace';
+const LEVEL_COL = ['#146457', '#12805F', '#17A36B', '#3FD884', '#A4F5B8'].map(hex);
+const UNLIT = hex('#1F4E5E'), FLASH = hex('#FFF3C4'), GOLD = hex('#FFC857'), TEXT_COL = hex('#FFF4DC');
+const TRUNK_COL = ['#B06E3C', '#8A5230', '#5C3620'].map(hex);
+const GARLAND_COL = hex('#C89B3C'), GARLAND_LIT = hex('#F0C050');
+const BULB_COL = hex('#FFC857'), BULB_HOT = hex('#FFE9A8'), BULB_POINT = hex('#FF5D5D');
+const ORN_COLS = ['#FF5D5D', '#FFC857', '#FFF4DC', '#7FC8FF'].map(hex);
+const STAR_OUT = hex('#FFD76A'), STAR_IN = hex('#FFF6D8'), STAR_GLOW = hex('#FFB42E');
+const CAP_COL = hex('#EAF2FF'), SPARK = mix(LEVEL_COL[4], FLASH, 0.5);
+const PANEL_BG = '#0C1222', PANEL_BAR = '#090E1B', PANEL_LINE = '#1E2A44';
+const CODE_COLS = ['#8FA3C8', '#17A36B', '#C89B3C', '#C9D6F2'].map(h => css(mul(hex(h), 0.6)));
+const CODE_NUM = css(mul(hex('#56637F'), 0.6));
+
+const rnd = mulberry(SEED), uni = (a, b) => a + (b - a) * rnd(), pick = s => s[Math.floor(rnd() * s.length)];
+const ramp = (x, ys) => {
+  if (x <= LEVEL_AT[0]) return ys[0];
+  for (let i = 1; i < 5; i++) if (x <= LEVEL_AT[i]) return mix(ys[i - 1], ys[i], (x - LEVEL_AT[i - 1]) / (LEVEL_AT[i] - LEVEL_AT[i - 1]));
+  return ys[4];
+};
+
+// ---------- 트리 윤곽 ----------
+const NR = TIERS.reduce((a, b) => a + b), BASE = [], TIER_INFO = [];
+{
+  let r0 = 0, prev = 0;
+  TIERS.forEach((h, i) => {
+    const end = TREE_HALF * ((r0 + h) / NR) ** ENVELOPE_POW, start = i ? prev * TIER_OVERLAP : 0.5;
+    for (let j = 0; j < h; j++) {
+      BASE.push(start + (end - start) * ((j + 1) / h) ** 1.15);
+      TIER_INFO.push([i, j, h, prev]);
+    }
+    prev = end; r0 += h;
+  });
+}
+const baseAt = x => {
+  x = Math.min(NR - 1, Math.max(0, x));
+  const i = Math.min(NR - 2, Math.floor(x));
+  return BASE[i] + (BASE[i + 1] - BASE[i]) * (x - i);
+};
+// 나선 k바퀴째, 진행률 s일 때 빛 머리의 자리(트리 맨 윗줄 가운데가 원점, 설계 단위: 한 칸 = 8 x 16)
+function headXY(k, s) {
+  const th = Math.PI * (clamp((s - 0.1) / 0.8) - 0.5);
+  const row = NR * (1 - (k + 0.5 + th / TAU - SAG * Math.cos(th)) / TURNS);
+  return [Math.sin(th) * baseAt(row - 0.5) * 8, 16 * row];
+}
+
+// ---------- 칸 만들기 (칸마다 글자, 색, 종류, 켜지는 시각) ----------
+// kind: 0 잎, 1 전구 줄, 2 전구, 3 오너먼트, 4 기둥, 5 별, 6 바닥 눈, 7 소품
+const tree = [], bulbs = [], orns = [];
+function buildTree() {
+  const at = new Map(), lines = Array.from({length: TURNS}, () => []), rad = Math.PI / 180;
+  for (let r = 0; r < NR; r++) {
+    const [i, j, h, prev] = TIER_INFO[r], tip = j === h - 1 ? 1 : 0;
+    const hws = [0, 0].map(() => Math.min(Math.max(BASE[r] + uni(-JAG, JAG) + tip, 0.6), TREE_HALF));
+    for (let c = -TREE_HALF; c < TREE_HALF; c++) {
+      const xc = c + 0.5, hw = xc < 0 ? hws[0] : hws[1];
+      if (Math.abs(xc) >= hw) continue;
+      const nxt = r + 1 < NR ? BASE[r + 1] : 0;
+      if (tip && Math.abs(xc) > nxt && ((c % TOOTH) + TOOTH) % TOOTH >= TOOTH / 2) continue;
+      const th = Math.asin(xc / hw);
+      let lum = LUM_BASE + LUM_GAIN * Math.max(0, Math.cos(th + LIGHT_DEG * rad)) ** 1.2;
+      lum += FILL * Math.max(0, Math.cos(th - 60 * rad)) ** 1.5;
+      if (i > 0 && j < 3 && Math.abs(xc) < prev) lum *= SHADE[j];
+      if (j >= h - 2) lum *= tip ? 1.18 : 1.08;
+      if (tip && xc < -hw + 3) lum += 0.15;
+      lum += BOUGH * Math.sin(Math.abs(xc) * 0.9 - r * 1.7 + 1.0) + uni(-NOISE, NOISE);
+      if (xc > hw - 3) lum = Math.max(lum, 0.3);
+      lum = clamp(lum);
+      const lv = LEVEL_CUTS.filter(v => v <= lum).length;
+      const tg = Math.asin(Math.min(Math.max(xc / BASE[r], -1), 1));
+      const g = (1 - (r + 0.5) / NR) * TURNS - tg / TAU + SAG * Math.cos(tg);
+      const k = Math.min(Math.max(Math.floor(g), 0), TURNS - 1), on = Math.abs(g - k - 0.5) < GARLAND_HALF;
+      const q = {c, r, ch: pick(LEVEL_CHARS[lv]), col: ramp(lum, LEVEL_COL), lv, kind: on ? 1 : 0};
+      tree.push(q); at.set(r * 1000 + c, q);
+      if (on) lines[k].push([tg, q]);
+    }
+  }
+  lines.forEach(line => {
+    line.sort((a, b) => a[0] - b[0]);
+    line.forEach(([, q], m) => { q.ch = '~-='[m % 3]; q.col = GARLAND_LIT; });
+    for (let m = 1; m < line.length; m += BULB_EVERY) bulbs.push(line[m][1]);
+  });
+  const periods = [1.6, 2, 2.4, 3];
+  bulbs.forEach((q, m) => {
+    q.ch = 'o'; q.kind = 2; q.dyn = 1; q.b = m;
+    q.col = m % 4 === 3 ? BULB_POINT : BULB_COL;
+    q.per = pick(periods); q.ph = uni(0, TAU);
+  });
+  const placed = [];
+  for (let n = 0; n < 6000 && placed.length < ORN_COUNT; n++) {
+    const r = 6 + Math.floor(rnd() * (NR - 7)), c = -44 + Math.floor(rnd() * 85);
+    let ok = true;
+    for (let dr = 0; dr < 2 && ok; dr++) for (let dc = -1; dc < 5; dc++) {
+      const q = at.get((r + dr) * 1000 + c + dc);
+      if (!q || q.kind !== 0) { ok = false; break; }
+    }
+    if (!ok || placed.some(p => Math.hypot(c * 8 - p[0], r * 16 - p[1]) < ORN_GAP)) continue;
+    const tone = ORN_COLS[placed.length % 4], ph = uni(0, TAU);
+    for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 4; dc++) {
+      const q = at.get((r + dr) * 1000 + c + dc);
+      q.ch = ORN_ART[dr][dc]; q.kind = 3; q.dyn = 1; q.ph = ph;
+      q.col = mul(tone, ORN_SHADE[dr][dc]);
+      orns.push(q);
+    }
+    placed.push([c * 8, r * 16]);
+  }
+  for (let r = NR; r < NR + TRUNK_ROWS; r++) for (let j = 0; j < 6; j++) {
+    const f = j / 5 * 2, n = Math.min(Math.floor(f), 1);
+    tree.push({c: j - 3, r, ch: TRUNK_CHARS[j], col: mix(TRUNK_COL[n], TRUNK_COL[n + 1], f - n), kind: 4});
+  }
+  // 켜지는 시각: 빛 머리가 지나간 뒤, 떨어진 거리만큼 늦게
+  const heads = [];
+  for (let k = 0; k < TURNS; k++) for (let n = 0; n < 80; n++) {
+    const s = 0.1 + 0.8 * n / 79;
+    heads.push([...headXY(k, s), SPIRAL_START[k] + SPIRAL_LEN[k] * s]);
+  }
+  for (const q of tree) q.ton = q.kind === 4 ? SPIRAL_START[0] : lightTime(q.c * 8 + 4, q.r * 16 + 8, heads);
+  tree.heads = heads;
+}
+function lightTime(x, y, heads) {
+  let near = 1e9, far = 1e9;
+  for (const [hx, hy, t0] of heads) {
+    const d = Math.hypot(x - hx, y - hy), t = t0 + d / SPREAD;
+    if (d <= SPREAD_MAX && t < near) near = t;
+    if (t < far) far = t;
+  }
+  return Math.min(near < 1e8 ? near : far, T_STAR - 0.15);
+}
+
+// 전구 반짝임 시간표: [시작 시각, 전구 번호]. LOOP초마다 되풀이된다.
+const twinkles = [];
+function buildTwinkles() {
+  const ev = [], n = bulbs.length, keep = [];
+  for (let b = 0; b < n; b++) for (let t = T_CALM + uni(0, 5); t < T_CALM + LOOP - TW_LEN; t += uni(1.5, 3.5)) ev.push([t, b]);
+  ev.sort((a, b) => a[0] - b[0]);
+  for (const e of ev) {
+    if (e[0] > WAVE0 - 0.3 && e[0] < WAVE1 + 0.1) continue;
+    if (keep.filter(k => e[0] - k[0] < TW_LEN).length < MAX_TWINKLE) keep.push(e);
+  }
+  const span = WAVE1 - WAVE0 - TW_LEN;
+  for (let i = 0; i < n; i++) keep.push([WAVE0 + span * (1 - (1 - i / (n - 1)) ** (1 / 3)), i]);
+  twinkles.push(...keep);
+}
+// 잎 글자 잔반짝임: 밝은 잎 글자가 바뀌며 잠깐 밝아진다 (T_CALM 기준 0~LOOP초, 되풀이)
+function buildSparkles() {
+  const cand = tree.filter(q => q.lv >= 3 && q.kind === 0);
+  for (let i = 0; i < LOOP * SPARKLE_RATE; i++) {
+    const q = cand[Math.floor(rnd() * cand.length)];
+    (q.sp = q.sp || []).push([(i + rnd()) / SPARKLE_RATE, pick(LEVEL_CHARS[q.lv])]);
+    q.dyn = 1;
+  }
+}
+function buildCaps() {
+  const rows = new Map();
+  for (const q of tree) if (q.kind === 0) (rows.get(q.r) || rows.set(q.r, []).get(q.r)).push(q);
+  for (const row of rows.values()) {
+    row.sort((a, b) => a.c - b.c);
+    CAP_ODDS.forEach((odds, n) => {
+      for (const q of new Set([row[Math.min(n, row.length - 1)], row[Math.max(row.length - 1 - n, 0)]])) {
+        if (rnd() < odds) { q.cap = [pick(CAP_CHARS), uni(T_CALM, T_PILE1)]; q.dyn = 1; }
+      }
+    });
+  }
+}
+const star = [], rays = [];
+function buildStar() {
+  const mid = STAR_ROWS >> 1;
+  for (let row = 0; row < STAR_ROWS; row++) for (let c = -STAR_HALF; c <= STAR_HALF; c++) {
+    let k = 1 - ((Math.abs(c) * 8 / 62) ** STAR_FAT + (Math.abs(row - mid) * 16 / 78) ** STAR_FAT);
+    const key = Math.abs(c) + ',' + Math.abs(row - mid);
+    if (key === '4,2' || key === '6,3') k = 0.06;
+    if (k <= 0) continue;
+    const col = k < 0.4 ? mix(STAR_GLOW, STAR_OUT, k / 0.4) : mix(STAR_OUT, STAR_IN, (k - 0.4) / 0.6);
+    star.push({c, r: row - STAR_ROWS, half: 1, ch: STAR_CHARS[STAR_CUTS.filter(v => v < k).length], col, k,
+      kind: 5, dyn: 1, hidden: 1, ton: T_STAR + 0.35 * (1 - k)});
+  }
+  for (let i = 0; i < STAR_RAYS; i++) {
+    const ang = TAU * (i + uni(-0.2, 0.2)) / STAR_RAYS;
+    for (let j = 0; j < 4; j++) rays.push([ang, 0.4 + 0.2 * j, TRAIL_CHARS[3 - j]]);
+  }
+}
+const santa = {cells: [], spans: [], trail: []};
+function buildSanta() {
+  const red = BULB_POINT, white = TEXT_COL, n = SLEIGH.length, sp = k => ' '.repeat(k);
+  const deer = DEER.concat(Array(n - DEER.length).fill(sp(DEER[0].length)));
+  const parts = [[SLEIGH, 's'], [Array(n).fill(sp(4)), '-']];
+  for (let i = 0; i < DEER_COUNT; i++) parts.push([deer, 'd'], [Array(n).fill(sp(2)), '-']);
+  const kinds = parts.map(([p, k]) => k.repeat(p[0].length)).join(''), lead = kinds.length - 2 - DEER[0].length;
+  for (let r = 0; r < n; r++) {
+    const s = parts.map(([p]) => p[r]).join(''), first = s.length - s.trimStart().length, last = s.trimEnd().length;
+    santa.spans.push([first, last]);
+    for (let c = 0; c < s.length; c++) {
+      let ch = s[c], col, w = 0.8;
+      if (ch === ' ') {
+        if (r !== REIN_ROW || !(first < c && c < last)) continue;
+        ch = '-'; col = mul(GOLD, 0.6);
+      } else if (kinds[c] === 's') {
+        col = ch === '&' ? GARLAND_COL : 'o,()'.includes(ch) ? white : ch === '@' ? red : ch === '#' ? mul(red, 0.75) : GOLD;
+      } else if (r === 0) col = BULB_HOT;
+      else if (ch === '>' && c > lead) { ch = 'o'; col = red; w = 2; }
+      else col = ch === "'" ? white : GARLAND_LIT;
+      santa.cells.push([r, c, ch, col, w]);
+    }
+  }
+  santa.cols = kinds.length;
+  for (let i = 0; i < TRAIL_COUNT; i++) {
+    santa.trail.push([uni(0.03, 0.75), uni(-10, 30), uni(20, (n - 1) * 16), uni(-60, 10), uni(5, 40), uni(0.4, 0.8)]);
+  }
+}
+buildTree(); buildTwinkles(); buildSparkles(); buildCaps(); buildStar(); buildSanta();
+
+// ---------- 화면 ----------
+const cv = document.getElementById('c'), X = cv.getContext('2d');
+const mk = () => document.createElement('canvas');
+const D = mk(), DX = D.getContext('2d');      // 칸 글자가 쌓이는 층(바뀐 칸만 다시 그린다)
+const L = mk(), LX = L.getContext('2d');      // 한 장면의 글자 층(빛 번짐의 재료)
+const A = mk(), AX = A.getContext('2d');      // 흰 글자 모음판(아틀라스)
+const S = mk(), SX = S.getContext('2d');      // 색 입힌 글자 보관판(칸에 맞지 않는 글자용)
+const BG = mk(), V = mk(), HEAD = mk(), G = [];
+let W = 0, H = 0, K = 1, cw = 8, chh = 16, land = false, TX = 0, TY = 0, RW = 0, SH = 0;
+let cells = [], order = [], dyns = [], pA = 0, pB = 0, lastT = 1e9, mound = [];
+let panel = {}, text = {}, snow = [], slots = new Map(), pass = -1;
+
+// 칸 그리기: 모아 두었다가 한꺼번에 (지우기 → 흰 글자 → 색 덧입히기)
+const bq = [];
+const put = (x, y, ch, col, a = 1) => bq.push(x, y, ch.charCodeAt(0) - 32, css(col), a);
+function flush(c) {
+  const n = bq.length;
+  for (let i = 0; i < n; i += 5) c.clearRect(bq[i], bq[i + 1], cw, chh);
+  for (let i = 0; i < n; i += 5) {
+    if (!bq[i + 2]) continue;
+    c.globalAlpha = bq[i + 4];
+    c.drawImage(A, bq[i + 2] * cw, 0, cw, chh, bq[i], bq[i + 1], cw, chh);
+  }
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < n; i += 5) { c.fillStyle = bq[i + 3]; c.fillRect(bq[i], bq[i + 1], cw, chh); }
+  c.globalCompositeOperation = 'source-over'; bq.length = 0;
+}
+// 칸에 맞지 않게 움직이는 글자(산타, 불꽃, 빛살): 색을 입혀 보관해 두고 찍는다
+function spr(c, ch, col, x, y, a) {
+  const key = ch + css(col);
+  let s = slots.get(key);
+  if (s === undefined) {
+    const per = Math.floor(S.width / cw);
+    if (slots.size >= per * Math.floor(S.height / chh)) slots.clear();
+    s = slots.size; slots.set(key, s);
+    const sx = s % per * cw, sy = Math.floor(s / per) * chh;
+    SX.clearRect(sx, sy, cw, chh);
+    SX.drawImage(A, (ch.charCodeAt(0) - 32) * cw, 0, cw, chh, sx, sy, cw, chh);
+    SX.globalCompositeOperation = 'source-atop'; SX.fillStyle = css(col); SX.fillRect(sx, sy, cw, chh);
+    SX.globalCompositeOperation = 'source-over';
+  }
+  const per = Math.floor(S.width / cw);
+  c.globalAlpha = a;
+  c.drawImage(S, s % per * cw, Math.floor(s / per) * chh, cw, chh, Math.round(x), Math.round(y), cw, chh);
+}
+
+function resize(w, h, pr) {
+  W = Math.max(2, Math.round(w * pr)); H = Math.max(2, Math.round(h * pr)); land = w > h * 1.25;
+  for (const c of [cv, D, L, BG]) { c.width = W; c.height = H; }
+  const ph = land ? Math.round(H * 0.21) : 0, VH = H - ph;
+  cw = Math.max(3, Math.floor(land ? VH / 144 : Math.min(W / 135, H / 240)));
+  chh = cw * 2; K = cw / 8;
+  // 흰 글자 모음판
+  A.width = cw * 95; A.height = chh;
+  AX.font = `bold ${cw * 13 / 8}px ${FONT}`; AX.textAlign = 'center'; AX.textBaseline = 'middle'; AX.fillStyle = '#fff';
+  for (let i = 1; i < 95; i++) {
+    AX.save(); AX.beginPath(); AX.rect(i * cw, 0, cw, chh); AX.clip();
+    AX.fillText(String.fromCharCode(32 + i), i * cw + cw / 2, chh * 0.53); AX.restore();
+  }
+  S.width = S.height = 1024; slots.clear();
+  const fx = Math.round((W - 1080 * K) / 2), fy = Math.max(0, Math.round((H - 1920 * K) / 2));
+  if (land) {
+    // 가로: [문구와 소품 | 트리 | 코드 창]
+    const half = TREE_HALF * cw;
+    RW = W; SH = VH;
+    const leftW = Math.max(20 * cw, Math.min(RW - 2 * half - 8 * cw, 84 * cw));
+    const x0 = Math.max(2 * cw, (RW - leftW - 4 * cw - 2 * half) / 2);
+    TX = Math.round(x0 + leftW + 4 * cw + half);
+    TY = Math.round((VH - 65 * chh) / 2) + 9 * chh;
+    panel = {x: 0, y: VH, w: W, h: ph, px: 27, lh: 37};
+    const s = Math.min(64 * K, leftW / 9.8), LC = x0 + leftW / 2, y = VH * 0.4 - 2.3 * s;
+    text = {px1: 1.4 * s, px2: 1.1 * s, cw: 0.85 * s, ch: 1.4 * s, l1: [], l2: [],
+      rule: [y + 3.45 * s + 0.6 * s, LC - 2.9 * s, LC + 2.9 * s, 1.5 * s], box: [LC - 5 * s, y - 0.4 * s, LC + 5 * s, y + 5 * s]};
+    for (let i = 0; i <= 15; i++) text.l1.push(i < 6 ? [LC - 2.5 * s + i * s, y] : [LC - 4.5 * s + (i - 6) * s, y + 1.55 * s]);
+    for (let j = 0; j < 4; j++) text.l2.push([LC - 2.25 * s + j * 1.2 * s, y + 3.45 * s]);
+    text.left = [x0, leftW];
+  } else {
+    RW = W; SH = fy + Math.round(1520 * K);
+    TX = fx + Math.round(540 * K); TY = fy + Math.round(374 * K);
+    panel = {x: 0, y: SH, w: W, h: H - SH, px: 19, lh: 26};
+    const u = v => fx + v * K, v = y => fy + y * K;
+    text = {px1: 56 * K, px2: 44 * K, cw: 34 * K, ch: 56 * K, l1: [], l2: [],
+      rule: [v(1429), u(425), u(655), 125 * K], box: [u(200), v(1290), u(880), v(1470)]};
+    for (let i = 0; i <= 15; i++) text.l1.push([u(243 + 40 * i), v(1318)]);
+    for (let j = 0; j < 4; j++) text.l2.push([u(455 + 48 * j), v(1404)]);
+  }
+  layoutCells(); paintBack(); buildSnow(); buildPanel();
+  // 빛 번짐용 작은 캔버스들(반씩 줄여 가며 흐린다)
+  G.length = 0;
+  const n1 = Math.max(1, Math.round(Math.log2(4 * K))), n2 = n1 + 2;
+  for (let i = 1, gw = W, gh = H; i <= n2; i++) {
+    const g = mk(); g.width = gw = Math.max(1, gw >> 1); g.height = gh = Math.max(1, gh >> 1);
+    G.push(g);
+  }
+  G.n1 = n1 - 1; G.n2 = n2 - 1;
+  lastT = 1e9;
+}
+
+function layoutCells() {
+  const r2 = mulberry(SEED + 7), u2 = (a, b) => a + (b - a) * r2(), p2 = s => s[Math.floor(r2() * s.length)];
+  const extra = [], ground = NR + TRUNK_ROWS;
+  // 바닥 눈 더미: 가로 화면에서는 장면 끝에서 끝까지 낮게 이어진다
+  const cL = land ? -Math.ceil(TX / cw) : -MOUND_HALF, cR = land ? Math.ceil((RW - TX) / cw) : MOUND_HALF;
+  mound = [];
+  for (let c = cL; c < cR; c++) {
+    const xc = c + 0.5, far = Math.abs(xc) > MOUND_HALF;
+    let top = (far ? 0 : MOUND_H * Math.cos(Math.PI / 2 * Math.abs(xc) / MOUND_HALF) ** 0.7) + u2(0, 0.7) + (land ? 0.35 : 0);
+    const side = 1 - 0.3 * clamp((xc / MOUND_HALF + 1) / 2);
+    for (let j = 0; j < top; j++) {
+      const crest = j + 1 >= top;
+      mound.push({c, r: ground - 1 - j, ch: p2(crest ? "*.,'" : ':.;~'), kind: 6, dyn: 1, hidden: 1,
+        col: mul(crest ? [1, 1, 1] : hex('#8FA3C8'), side * (crest ? 0.85 : 0.75)),
+        ton: T_PILE0 + (T_PILE1 - 0.5 - T_PILE0) * Math.min((j + r2()) / (MOUND_H + 0.7), 1)});
+    }
+  }
+  // 가로 화면 왼쪽: 작은 글자 나무와 선물 상자
+  if (land) {
+    const [x0, leftW] = text.left, tones = [BULB_POINT, hex('#7FC8FF'), GOLD, hex('#3FD884')];
+    [[MINI_TREE, 0.04], [GIFT_A, 0.24], [GIFT_B, 0.44], [MINI_TREE, 0.6], [GIFT_B, 0.8], [GIFT_A, 0.93]].forEach(([art, f], n) => {
+      const c0 = Math.round((x0 + leftW * f - TX) / cw), tone = tones[n % 4];
+      art.forEach((s, j) => [...s].forEach((ch, i) => {
+        if (ch === ' ') return;
+        const c = c0 + i, r = ground - 1 - art.length + j + (art === MINI_TREE ? 1 : 0);
+        const col = art === MINI_TREE
+          ? (ch === '*' ? STAR_OUT : ch === 'o' ? ORN_COLS[(i + j) % 4] : ch === '|' ? TRUNK_COL[0] : ch === '#' ? LEVEL_COL[2] : LEVEL_COL[3])
+          : ('|\\/'.includes(ch) && Math.abs(i - (s.length - 1) / 2) < 1 ? TEXT_COL : ch === '=' || ch === '-' ? mul(tone, 1.1) : mul(tone, 0.8));
+        extra.push({c, r, ch, col, kind: 7, ton: lightTime(c * 8 + 4, r * 16 + 8, tree.heads)});
+      }));
+    });
+  }
+  cells = tree.concat(star, extra, mound);
+  for (const q of cells) { q.x = TX + q.c * cw - (q.half ? cw >> 1 : 0); q.y = TY + q.r * chh; q.h = q.h || Math.floor(r2() * 97); }
+  order = cells.filter(q => !q.dyn).sort((a, b) => a.ton - b.ton);
+  dyns = cells.filter(q => q.dyn);
+}
+
+function paintBack() {
+  const c = BG.getContext('2d'), g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#05070F'); g.addColorStop(0.47, '#0A1126'); g.addColorStop(1, '#060914');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'lighter';
+  const halo = (x, y, r, col, k, sy = 1) => {
+    c.save(); c.translate(x, y); c.scale(1, sy);
+    const q = c.createRadialGradient(0, 0, 0, 0, 0, r);
+    for (let i = 0; i <= 8; i++) q.addColorStop(i / 8, css(col, k * (1 - i / 8) ** 2));
+    c.fillStyle = q; c.fillRect(-r, -r, 2 * r, 2 * r); c.restore();
+  };
+  halo(TX, TY + 406 * K, 640 * K, hex('#12344A'), 0.55);
+  halo(TX, TY + 888 * K, 380 * K, hex('#7A5A1E'), 0.4, 0.16);
+  c.globalCompositeOperation = 'source-over';
+  // 모서리를 어둡게
+  V.width = V.height = 64;
+  const vx = V.getContext('2d'), im = vx.createImageData(64, 64);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+    im.data[(y * 64 + x) * 4 + 3] = 255 * 0.28 * (((x - 31.5) / 32) ** 2 + ((y - 31.5) / 32) ** 2) / 2;
+  }
+  vx.putImageData(im, 0, 0);
+  HEAD.width = HEAD.height = 128;
+  const hx = HEAD.getContext('2d'), q = hx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (let i = 0; i <= 8; i++) q.addColorStop(i / 8, `rgba(255,255,255,${(1 - i / 8) ** 2})`);
+  hx.fillStyle = q; hx.fillRect(0, 0, 128, 128);
+}
+// 둥근 빛: 흰 빛 그림에 색을 입혀 더한다
+const tint = {};
+function light(x, y, r, col, k) {
+  if (k <= 0 || r < 1) return;
+  const key = css(col);
+  let s = tint[key];
+  if (!s) {
+    s = tint[key] = mk(); s.width = s.height = 128;
+    const c = s.getContext('2d');
+    c.drawImage(HEAD, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = key; c.fillRect(0, 0, 128, 128);
+  }
+  X.globalCompositeOperation = 'lighter'; X.globalAlpha = Math.min(1, k);
+  X.drawImage(s, x - r, y - r, 2 * r, 2 * r);
+  X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1;
+}
+
+// ---------- 눈: LOOP초 뒤 정확히 같은 자리로 오도록 속도를 맞춘다 ----------
+function buildSnow() {
+  const r3 = mulberry(SEED + 11), span = SH / K + 40, area = (RW / K) * span / (1080 * 1960);
+  snow = SNOW.map(([chars, px, n, col, op, speed, sway, period, blur]) => {
+    // 한 바퀴(span)를 q등분한 무늬를 q번 되풀이하면, LOOP초에 p/q 바퀴만 돌아도 그림이 같아진다
+    let best = null;
+    for (let q = 1; q <= 3; q++) {
+      const p = Math.max(1, Math.round(speed * LOOP * q / span)), v = p * span / (LOOP * q);
+      if (!best || Math.abs(v - speed) < Math.abs(best.v - speed) * 0.85) best = {q, v};
+    }
+    const size = Math.ceil((px + 12) * K), sprites = [...chars].map(ch => {
+      const s = mk(); s.width = s.height = size;
+      const c = s.getContext('2d');
+      c.font = `bold ${px * K}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col;
+      if (blur) { c.shadowColor = col; c.shadowBlur = blur * 2.5 * K; c.globalAlpha = 0.8; }
+      c.fillText(ch, size / 2, size / 2);
+      return s;
+    });
+    const flakes = [];
+    for (let i = 0; i < Math.round(n * area / best.q); i++) {
+      flakes.push([r3() * RW, r3() * span / best.q, r3() * TAU, sprites[Math.floor(r3() * sprites.length)]]);
+    }
+    return {flakes, op, amp: sway / 2 * K, period, size, span, ...best};
+  });
+}
+function drawSnow(i, t, fade) {
+  if (fade <= 0) return;
+  const s = snow[i], [bx0, by0, bx1, by1] = text.box, hs = s.size / 2;
+  for (const [x0, y0, ph, sprite] of s.flakes) for (let k = 0; k < s.q; k++) {
+    const x = x0 + s.amp * Math.sin(TAU * t / s.period + ph), y = ((y0 + k * s.span / s.q + s.v * t) % s.span - 40) * K;
+    if (y > SH) continue;
+    let a = s.op * fade;
+    if (i > 0) a *= clamp(Math.max(bx0 - x, x - bx1, by0 - y, y - by1) / (30 * K));
+    if (i === 1 && Math.abs(x - TX) < 369 * K && y > TY && y < TY + 880 * K) a *= 0.5;
+    if (a <= 0) continue;
+    X.globalAlpha = a; X.drawImage(sprite, Math.round(x - hs), Math.round(y - hs));
+  }
+  X.globalAlpha = 1;
+}
+
+// ---------- 코드 창: 이 파일의 소스가 위로 흐른다 ----------
+const SRC = document.getElementById('src').textContent.split('\n')
+  .map(s => s.replace(/\s+\/\/.*$/, '').trimEnd())
+  .filter(s => s.trim() && /^[\x20-\x7e]+$/.test(s) && !s.trim().startsWith('//'));
+const TOKEN = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|\b(const|let|function|return|for|if|else|while|of|new|import|from|continue)\b|\b(\d[\d.]*)\b/g;
+const PICK = ['buildTree', 'lightTime', 'drawSnow', 'drawSanta', 'twinkle'];
+function buildPanel() {
+  const p = panel, lh = p.lh * K;
+  p.n = Math.max(Math.ceil(p.h / lh) + 2, Math.round(30 * LOOP / p.lh));
+  p.colW = p.w;
+  const tok = s => {
+    const runs = [];
+    let last = 0;
+    s.replace(TOKEN, (m, str, kw, num, off) => {
+      if (off > last) runs.push([last, s.slice(last, off), 0]);
+      runs.push([off, m, str ? 2 : kw ? 1 : 3]); last = off + m.length;
+    });
+    if (last < s.length) runs.push([last, s.slice(last), 0]);
+    return runs;
+  };
+  p.cols = [];
+  for (let j = 0; j * p.colW < p.w - 1; j++) {
+    const a = Math.max(0, SRC.findIndex(s => s.startsWith('function ' + PICK[j % PICK.length])));
+    p.cols.push({a, lines: SRC.slice(a, a + p.n).map(tok)});
+  }
+  X.font = `${p.px * K}px ${FONT}`; p.cw = X.measureText('M').width;
+}
+function drawPanel(t) {
+  const p = panel, lh = p.lh * K, tab = Math.round(36 * K), total = p.n * lh, s = t * total / LOOP;
+  X.fillStyle = PANEL_BG; X.fillRect(p.x, p.y, p.w, p.h);
+  X.font = `${p.px * K}px ${FONT}`; X.textBaseline = 'top';
+  const first = Math.floor(s / lh);
+  p.cols.forEach((c, j) => {
+  const cx = p.x + j * p.colW;
+  X.save(); X.beginPath(); X.rect(cx, p.y + tab, p.colW - 24 * K, p.h - tab); X.clip();
+  for (let i = first - 1; (i - first) * lh < p.h; i++) {
+    const y = Math.round(p.y + tab + 12 * K + i * lh - s), n = ((i + j * 9) % p.n + p.n) % p.n;
+    X.textAlign = 'right'; X.fillStyle = CODE_NUM; X.fillText(c.a + n + 1, cx + 82 * K, y);
+    X.textAlign = 'left';
+    for (const [o, str, k] of c.lines[n] || []) { X.fillStyle = CODE_COLS[k]; X.fillText(str, cx + 104 * K + o * p.cw, y); }
+  }
+  X.restore();
+  });
+  X.fillStyle = PANEL_BAR; X.fillRect(p.x, p.y, p.w, tab);
+  X.fillStyle = PANEL_BG; X.fillRect(p.x, p.y + 1, 168 * K, tab);
+  X.fillStyle = PANEL_LINE; X.fillRect(p.x, p.y, p.w, Math.max(1, K));
+  X.fillStyle = css(mul(GARLAND_COL, 0.5)); X.fillRect(p.x, p.y + Math.max(1, K), 168 * K, Math.max(1, K));
+  X.font = `${17 * K}px ${FONT}`; X.textAlign = 'left'; X.textBaseline = 'top'; X.fillStyle = CODE_COLS[0]; X.fillText('tree.js', p.x + 40 * K, p.y + 9 * K);
+}
+
+// ---------- 칸 층 갱신: 새로 켜진 칸과 늘 바뀌는 칸만 다시 그린다 ----------
+function drawCells(t) {
+  if (t < lastT) {
+    // 시간이 뒤로 갔으면 꺼진 상태부터 다시 쌓는다
+    DX.clearRect(0, 0, W, H);
+    for (const q of cells) if (!q.hidden) put(q.x, q.y, q.ch, UNLIT);
+    flush(DX); pA = pB = 0;
+  }
+  lastT = t;
+  const f = Math.floor(t * 15);
+  while (pA < order.length && order[pA].ton <= t) pA++;
+  for (let i = pB; i < pA; i++) {
+    const q = order[i], d = t - q.ton;
+    put(q.x, q.y, d < 0.2 && q.kind < 2 ? LEVEL_CHARS[4][(q.h + f) % 5] : q.ch, d < 0.9 ? mix(q.col, FLASH, Math.exp(-d / FLASH_TAU)) : q.col);
+  }
+  while (pB < pA && t - order[pB].ton >= 0.9) pB++;
+  flush(DX);
+  const cyc = ((t - T_CALM) % LOOP + LOOP) % LOOP;
+  for (const q of dyns) {
+    const d = t - q.ton;
+    if (d < 0) continue;
+    const e = d < 0.9 ? Math.exp(-d / FLASH_TAU) : 0;
+    let ch = q.ch, col = q.col, a = 1;
+    if (q.kind === 2) {
+      const tw = twk[q.b];
+      col = mix(mul(col, 0.78 + 0.22 * Math.sin(TAU * t / q.per + q.ph)), BULB_HOT, tw);
+    } else if (q.kind === 3) col = mul(col, 0.85 + 0.15 * Math.sin(TAU * t / 3 + q.ph));
+    else if (q.kind === 5) col = mul(mix(col, [1, 1, 1], Math.exp(-d / FLASH_TAU)), 1 + 0.12 * Math.sin(TAU * t / 2.4 + 5 * q.k));
+    else if (q.kind === 6) a = clamp(d / 0.5);
+    else {
+      if (q.sp) {
+        let ev = q.sp[q.sp.length - 1];
+        for (const s of q.sp) if (s[0] <= cyc) ev = s;
+        ch = ev[1];
+        if (t >= T_CALM && cyc - ev[0] >= 0 && cyc - ev[0] < 0.2) col = mix(col, SPARK, 0.6);
+      }
+      if (q.cap && t > q.cap[1]) { ch = q.cap[0]; col = mix(col, CAP_COL, clamp((t - q.cap[1]) / 0.6)); }
+      if (d < 0.2) ch = LEVEL_CHARS[4][(q.h + f) % 5];
+    }
+    put(q.x, q.y, ch, q.kind === 5 || q.kind === 6 ? col : mix(col, FLASH, e), a);
+  }
+  flush(DX);
+}
+const twk = new Float32Array(bulbs.length);
+function twinkle(t) {
+  twk.fill(0);
+  for (const [t0, b] of twinkles) {
+    if (t < t0) continue;
+    const x = (t - t0) % LOOP / TW_LEN;
+    if (x < 1) twk[b] = Math.max(twk[b], Math.sin(Math.PI * x));
+  }
+}
+
+function santaXY(tl, dur) {
+  const p = tl / dur, sw = santa.cols * cw;
+  return [-sw - 40 * K + (RW + sw + 80 * K) * p,
+    TY + (58 - SANTA_ARC * Math.sin(Math.PI * clamp(p)) + SANTA_BOB * Math.sin(TAU * tl / 1.2)) * K];
+}
+function drawSanta(t) {
+  if (t < T_SANTA0) return;
+  // 화면이 넓으면 같은 빠르기로 더 오래 난다
+  const dur = SANTA_DUR * (RW / K + santa.cols * 8 + 80) / (1080 + santa.cols * 8 + 80);
+  const n = Math.floor((t - T_SANTA0) / LOOP), tl = (t - T_SANTA0) % LOOP;
+  if (tl > dur + 1) return;
+  if (n !== pass && tl < dur) { pass = n; cue('sleigh'); }
+  for (const [f, ox, oy, vx, vy, life] of santa.trail) {
+    const age = tl - f * dur;
+    if (age < 0 || age >= life) continue;
+    const [ex, ey] = santaXY(f * dur, dur), q = age / life;
+    spr(LX, TRAIL_CHARS[Math.floor(q * 4)], mix(BULB_HOT, GARLAND_COL, q),
+      ex + (ox + vx * age) * K, ey + (oy + vy * age + 30 * age * age) * K, (1 - q) ** 1.5);
+  }
+  if (tl >= dur) return;
+  const [x0, y0] = santaXY(tl, dur).map(Math.round);
+  // 산타 뒤의 트리는 어둡게 가려 글자가 섞이지 않게 한다
+  LX.globalAlpha = 1; LX.globalCompositeOperation = 'destination-out'; LX.fillStyle = 'rgba(0,0,0,.88)';
+  santa.spans.forEach(([a, b], r) => LX.fillRect(x0 + a * cw, y0 + r * chh, (b - a) * cw, chh));
+  LX.globalCompositeOperation = 'source-over';
+  for (const [r, c, ch, col] of santa.cells) {
+    const x = x0 + c * cw;
+    if (x > -cw && x < RW) spr(LX, ch, col, x, y0 + r * chh, 1);
+  }
+}
+
+function drawText(t) {
+  LX.globalAlpha = 1; LX.textAlign = 'left'; LX.textBaseline = 'top';
+  LX.font = `bold ${text.px1}px ${FONT}`;
+  [...LINE1].forEach((ch, i) => {
+    const d = t - (T_TYPE + TYPE_STEP * i);
+    if (d < 0 || ch === ' ') return;
+    LX.fillStyle = css(mix(TEXT_COL, [1, 1, 1], Math.exp(-d / 0.1)));
+    LX.fillText(ch, text.l1[i][0], text.l1[i][1]);
+  });
+  let on = t >= T_TYPE && t < T_CURSOR_BLINK;
+  if (t >= T_CURSOR_BLINK && t < T_CURSOR_END) on = (t - T_CURSOR_BLINK) % 0.35 < 0.2;
+  if (on) {
+    const [x, y] = text.l1[Math.min(Math.floor((t - T_TYPE) / TYPE_STEP + 1e-6) + 1, 15)];
+    LX.fillStyle = css(GOLD); LX.fillRect(x, y + text.ch * 0.1, text.cw, text.ch);
+  }
+  LX.font = `bold ${text.px2}px ${FONT}`; LX.fillStyle = css(GOLD);
+  [...LINE2].forEach((ch, j) => {
+    const p = easeOut((t - (T_YEAR + YEAR_STEP * j)) / 0.24);
+    if (p <= 0) return;
+    LX.globalAlpha = p; LX.fillText(ch, text.l2[j][0], text.l2[j][1] + 12 * K * (1 - p));
+  });
+  const [ry, rl, rr, len] = text.rule, n = len * easeOut((t - T_RULE) / 0.6);
+  if (n > 0) {
+    LX.globalAlpha = 0.4;
+    LX.fillRect(rl - n, ry, n, Math.max(1, K)); LX.fillRect(rr, ry, n, Math.max(1, K));
+  }
+  LX.globalAlpha = 1;
+}
+
+function render(t) {
+  twinkle(t); drawCells(t);
+  X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
+  X.drawImage(BG, 0, 0);
+  drawSnow(0, t, 1);
+  // 글자 층 모으기
+  LX.globalCompositeOperation = 'source-over'; LX.clearRect(0, 0, W, H);
+  LX.globalAlpha = FADE_FROM + (1 - FADE_FROM) * easeOut(t / FADE_IN); LX.drawImage(D, 0, 0);
+  if (t >= T_STAR && t < T_STAR + 0.8) {
+    LX.globalCompositeOperation = 'lighter'; LX.globalAlpha = 0.25 * (1 - easeOut((t - T_STAR) / 0.8));
+    LX.drawImage(D, 0, 0); LX.globalCompositeOperation = 'source-over';
+  }
+  const sx = TX, sy = TY - 4.5 * chh, p = t - T_STAR;
+  if (p >= 0 && p < 1) for (const [ang, speed, ch] of rays) {
+    const dist = (24 + STAR_RAY_LEN * speed * easeOut(p)) * K;
+    spr(LX, ch, BULB_HOT, sx + Math.cos(ang) * dist - cw / 2, sy + Math.sin(ang) * dist - chh / 2, (1 - p) ** 1.5);
+  }
+  drawSanta(t);
+  // 반짝이는 전구의 십자 빛살
+  LX.globalCompositeOperation = 'lighter'; LX.fillStyle = css(BULB_HOT);
+  const px1 = Math.max(1, Math.round(K));
+  for (const q of bulbs) {
+    const tw = twk[q.b];
+    if (tw <= 0 || t < q.ton) continue;
+    const x = q.x + (cw >> 1), y = q.y + Math.round(chh * 0.55);
+    for (const [len, a] of [[9, 0.4], [4, 0.5]]) {
+      LX.globalAlpha = a * tw;
+      LX.fillRect(x - len * K, y, 2 * len * K + px1, px1); LX.fillRect(x, y - len * K, px1, 2 * len * K + px1);
+    }
+  }
+  LX.globalCompositeOperation = 'source-over'; LX.globalAlpha = 1;
+  if (t < 0.15 || (t >= 0.3 && t < 0.5)) {
+    const [hx, hy] = headXY(0, 0.1);
+    LX.fillStyle = css(GOLD); LX.fillRect(Math.round(TX + hx * K), Math.round(TY + hy * K) - chh, 2 * cw, chh);
+  }
+  drawText(t);
+  X.drawImage(L, 0, 0);
+  // 빛 번짐: 글자 층을 반씩 줄여 흐린 뒤 더한다
+  let src = L;
+  for (const g of G) {
+    const c = g.getContext('2d');
+    c.clearRect(0, 0, g.width, g.height); c.drawImage(src, 0, 0, g.width, g.height); src = g;
+  }
+  X.globalCompositeOperation = 'lighter';
+  X.globalAlpha = 0.6; X.drawImage(G[G.n1], 0, 0, W, H);
+  X.globalAlpha = 0.5; X.drawImage(G[G.n2], 0, 0, W, H);
+  X.globalCompositeOperation = 'source-over'; X.globalAlpha = 1;
+  for (const q of bulbs) {
+    if (t < q.ton) continue;
+    const k = 0.78 + 0.22 * Math.sin(TAU * t / q.per + q.ph);
+    light(q.x + cw / 2, q.y + chh * 0.55, 22 * K, q.b % 4 === 3 ? BULB_POINT : BULB_COL, 0.3 * k * (1 + twk[q.b]));
+  }
+  drawSnow(1, t, clamp((t - T_SNOW_MID) / 1.5));
+  drawSnow(2, t, clamp((t - T_SNOW_NEAR) / 1.5));
+  // 나선을 도는 금빛 머리, 별로 날아가는 빛, 별이 켜질 때의 섬광
+  const last = TURNS - 1;
+  if (t >= T_FLY && t < T_STAR) {
+    const [x0, y0] = headXY(last, 1), e = easeIn((t - T_FLY) / (T_STAR - T_FLY));
+    light(TX + x0 * (1 - e) * K, TY + (y0 + (-72 - y0) * e) * K, HEAD_R * K, GOLD, 1);
+  } else if (t >= SPIRAL_START[0] && t < T_FLY) {
+    let k = 0;
+    while (k < last && t >= SPIRAL_START[k + 1]) k++;
+    const s = (t - SPIRAL_START[k]) / SPIRAL_LEN[k], [x, y] = headXY(k, s);
+    light(TX + x * K, TY + y * K, HEAD_R * K, GOLD, Math.min(clamp((s - 0.1) / 0.06), k === last ? 1 : clamp((0.9 - s) / 0.06)));
+  }
+  if (p >= 0 && p < 0.6) light(sx, sy, 700 * K * easeOut(p / 0.6), BULB_HOT, 0.5 * (1 - easeOut(p / 0.6)));
+  drawPanel(t);
+  X.drawImage(V, 0, 0, W, H);
+}
+
+run({build: BUILD, loop: LOOP, render, resize});
+</script>
+</body>
+</html>

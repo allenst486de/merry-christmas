@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>뜨개질 벽난로</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block;width:100vw;height:100vh}</style>
+<script>window.onerror=m=>{window.__err=String(m)};window.addEventListener('unhandledrejection',e=>{window.__err=String(e.reason)});window.READY=false;</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+// 뜨개질 벽난로: 트리 장면과 같은 뜨개 코 격자로 벽돌 벽난로·불·양말·창문·눈을 한 단씩 떠 올린다.
+// 다 떠진 뒤에는 코의 색만 바뀌며 불꽃이 일렁이고, 촛불·전구가 깜빡이고, 창밖에 눈이 내리고 산타가 지나간다.
+// 틀(격자·코 그림·책상·바늘)은 knit-tree.html과 같고 도안(scene)과 움직임(dynamic)만 다르다.
+import {run,cue} from './rt.js';
+import {mulberry} from './parts.js';
+const TAU=Math.PI*2,SW=1000/60,SH=12,T0=.4,T1=14.2,BUILD=16,LOOP=24;      // 코 너비·단 높이(가상 단위), 뜨는 시간
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const hv=n=>{let h=Math.imul(n^0x9e3779b9,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);return((h^h>>>16)>>>0)/4294967296};
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),mod=(a,b)=>((a%b)+b)%b;
+const rgb=(c,f,w=0)=>`rgb(${c.map(v=>Math.min(255,v*f+255*w)|0)})`;
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const COL=[[38,60,96],[242,234,216],[36,122,72],[230,180,58],[178,38,48],[166,84,58],[40,30,30],[236,122,38],[250,214,96],[18,26,52],[122,80,46],[196,170,136],[128,58,46],[246,228,160]];
+const NAVY=0,CREAM=1,GREEN=2,GOLD=3,RED=4,BRICK=5,COAL=6,ORANGE=7,YELLOW=8,NIGHT=9,WOOD=10,TAN=11,DBRICK=12,MOON=13;   // 0 남색 벽(바탕)
+
+// 화면: VW×VH 가상 단위, K=가상 단위당 실제 픽셀. 편물: C코×R단, 왼쪽 x=PX, 맨 아랫단 y=BY
+let VW,VH,K,C,R,N,PX,BY,land,lines,balls,F,cx,G,PURL,cur,want,tableC,shadowC,knitC,kx,KS,KX0,KY0,SPR,drawn,pass=-2;
+function layout(a){
+  if(a<.62){land=false;lines=3;C=60;R=107;VW=1080;VH=1080/a;PX=40;BY=VH/2+636;balls=[[905,Math.max(105,BY-R*SH-162),118,1]]}   // 세로: 원본 구도
+  else{land=true;lines=a>=1.7?1:a>=1.15?2:3;                                    // 가로: 문구 줄 수를 줄이고 코를 옆으로 늘린다
+    R=Math.max([0,88,97,107][lines],Math.ceil((([0,121,93,57][lines]*SW+310)/a-150)/SH));VH=R*SH+150;VW=VH*a;C=Math.floor((VW-310)/SW);
+    PX=(VW-250-C*SW)/2;BY=VH-75;balls=[[VW-128,VH*.22,100,1],[VW-152,VH*.56,78,4],[VW-112,VH*.83,66,2]]}
+  N=C*R;cx=C>>1}
+
+/* ---------- 무늬 도안 (한 칸 = 한 코, r=0이 맨 아랫단) ---------- */
+const put=(bm,c0,rTop,col,flip)=>bm.forEach((s,k)=>{const r=rTop-k;if(r<0||r>=R)return;for(let i=0;i<s.length;i++){const ch=s[flip?s.length-1-i:i],c=c0+i;if(ch!=='.'&&c>=0&&c<C)G[r*C+c]=typeof col==='number'?col:col[ch]}});
+const tile=(bm,rTop,col)=>bm.forEach((s,k)=>{for(let c=0;c<C;c++)if(s[c%s.length]!=='.')G[(rTop-k)*C+c]=col});
+const FONT={M:['#...#','##.##','#.#.#','#.#.#','#...#','#...#','#...#'],E:['#####','#....','#....','####.','#....','#....','#####'],R:['####.','#...#','#...#','####.','#.#..','#..#.','#...#'],
+  Y:['#...#','#...#','.#.#.','..#..','..#..','..#..','..#..'],C:['.###.','#...#','#....','#....','#....','#...#','.###.'],H:['#...#','#...#','#...#','#####','#...#','#...#','#...#'],
+  I:['.###.','..#..','..#..','..#..','..#..','..#..','.###.'],S:['.####','#....','#....','.###.','....#','....#','####.'],T:['#####','..#..','..#..','..#..','..#..','..#..','..#..'],
+  A:['.###.','#...#','#...#','#####','#...#','#...#','#...#'],2:['.###.','#...#','....#','...#.','..#..','.#...','#####'],0:['.###.','#...#','#..##','#.#.#','##..#','#...#','.###.'],
+  6:['.###.','#....','#....','####.','#...#','#...#','.###.']};
+function common(){                                                                              // 아래쪽 띠와 문구 (두 장면 공통)
+  for(let r=0;r<6;r++)for(let c=0;c<C;c++){G[r*C+c]=1;PURL[r*C+c]=c%4>=2}                       // 크림색 고무단
+  tile(['..#...','.###..','#####.','.###..','..#...'],12,1);                                     // 마름모 띠
+  const word=(s,rTop,gold)=>{let c=Math.round((C-(s.length*6-1-3*(s.split(' ').length-1)))/2);[...s].forEach((ch,i)=>{if(FONT[ch])put(FONT[ch],c,rTop,i>=gold?3:1);c+=FONT[ch]?6:3})};
+  if(lines===1)word('MERRY CHRISTMAS 2026',22,16);else{word('2026',22,0);if(lines===2)word('MERRY CHRISTMAS',31,99);else{word('CHRISTMAS',31,99);word('MERRY',40,99)}}
+  const T=22+9*(lines-1);
+  tile(['#...#...','.#.#.#.#','..#...#.'],T+6,1);for(let c=0;c<C;c+=2)G[(T+8)*C+c]=3;           // 지그재그 띠 + 금색 점선
+  F=T+11}
+// 전나무 3층: 밑단 눈, 금색·크림·빨강 장식. 장식 코는 out에 모아 깜빡이게 한다. 단마다 반폭을 돌려준다.
+function fir(x0,r0,th,sc,out){const hwAt=[];[[17,6],[13,3],[9,0]].forEach(([a,b],i)=>{const w0=Math.round(a*sc),w1=Math.round(b*sc),ra=r0+i*th,rb=ra+th-1;
+  for(let r=ra;r<=rb;r++){const hw=Math.round(w0+(w1-w0)*(r-ra)/(rb-ra));hwAt[r]=hw;
+    for(let c=x0-hw;c<x0+hw;c++){const h=hv(r*131+c*17),v=r===ra&&c%2?1:h>.94?3:h>.89?1:h<.04?0:2;G[r*C+c]=v;if(v%2&&r>ra)out.push(r*C+c)}}});return hwAt}
+const STAR=['...#...','..###..','#######','.#####.','..###..','.##.##.'];
+const SOCK=['ccccc..','ccccc..','bbbbb..','bdbdb..','bbbbb..','bdbdb..','bbbbbb.','bbbbbbb','.bbbbbb','..bbbb.'];
+const GIFT=['.y.y.','rryrr','yyyyy','rryrr','rryrr'],BIGGIFT=['..y.y..','rrryrrr','rrryrrr','yyyyyyy','rrryrrr','rrryrrr'];
+
+let lights,starCells,flames,snow,train,fire,sky;
+function scene(){
+  const wide=C>=90,E=wide?6:2,g0=F+2,top=R-3,s=Math.min(1.4,(top-g0+1)/(wide?60:52));           // g0=바닥 바로 윗단, top=장면 맨 윗단
+  const fw=wide?44:38,ow=wide?20:16,oh=Math.round((wide?19:16)*s),bh=Math.round((wide?12:10)*s),fx0=cx-fw/2,ox0=cx-ow/2,m0=g0+oh+bh,mi=m0+2;
+  const rect=(c0,r0,w,h,col)=>{for(let r=Math.max(0,r0);r<Math.min(R,r0+h);r++)for(let c=Math.max(0,c0);c<Math.min(C,c0+w);c++)G[r*C+c]=typeof col==='function'?col(r,c):col};
+  lights=[];starCells=[];flames=[];snow=[];sky=[];
+  rect(2,F,C-4,2,(r,c)=>(c+(r-F)*3)%7?WOOD:TAN);                                                 // 마룻바닥
+  // 벽난로: 벽돌(두 단 높이 + 줄눈), 아치 모양 아궁이, 장작
+  rect(fx0,g0,fw,oh+bh,(r,c)=>{const rr=r-g0,b=rr/3|0,x=c-fx0+b%2*3;return rr%3===2||x%6===5?TAN:hv(b*71+(x/6|0))>.7?DBRICK:BRICK});
+  rect(ox0,g0,ow,oh,(r,c)=>{const k=g0+oh-1-r;return Math.min(c-ox0,ox0+ow-1-c)<(k<3?3-k:0)?G[r*C+c]:COAL});
+  rect(ox0+3,g0,ow-6,1,WOOD);rect(ox0+4,g0+1,ow-8,1,WOOD);G[g0*C+ox0+3]=G[g0*C+ox0+ow-4]=G[(g0+1)*C+ox0+4]=G[(g0+1)*C+ox0+ow-5]=TAN;
+  fire={x0:ox0+2,w:ow-4,r0:g0+2,H:oh-3,fw};
+  rect(fx0-2,m0,fw+4,1,WOOD);rect(fx0-3,m0+1,fw+6,1,CREAM);                                      // 맨틀 선반
+  [[-1,{c:CREAM,b:GREEN,d:GOLD}],[0,{c:GREEN,b:CREAM,d:RED}],[1,{c:CREAM,b:GOLD,d:RED}]].forEach(([i,m])=>{if(wide||i)put(SOCK,cx+i*(wide?15:12)-3,m0-1,m)});   // 양말 (세로에서는 가운데 자리에 리스)
+  // 창문: 밤하늘·달·먼 숲·창턱 눈을 먼저 뜨고 창틀을 덮는다. 창 안쪽 칸은 sky에 적어 두어 눈과 산타가 그 안에서만 움직인다
+  const win=(c0,r0,w,h)=>{rect(c0,r0,w,h,NIGHT);
+    for(let x=c0+2;x<c0+w-5;x+=4+(hv(x+r0)*5|0))put(['..g..','.ggg.','.ggg.','ggggg'],x,r0+4+(hv(x)*3|0),GREEN);
+    for(let c=c0;c<c0+w;c++){G[(r0+1)*C+c]=CREAM;if(hv(c*7+r0)>.6)G[(r0+2)*C+c]=CREAM}
+    put(['.mm.','mmmm','mmmm','.mm.'],c0+w-8,r0+h-3,MOON);
+    rect(c0,r0,w,h,(r,c)=>c===c0||c===c0+w-1||r===r0||r===r0+h-1||c===c0+(w>>1)||r===r0+(h>>1)?CREAM:G[r*C+c]);rect(c0-1,r0-1,w+2,1,CREAM);
+    for(let r=r0+1;r<r0+h-1;r++)for(let c=c0+1;c<c0+w-1;c++)if(G[r*C+c]===NIGHT&&hv(r*977+c*13)>.9)snow.push([c,r,3+(hv(r*31+c)*3|0),r0+1,h-2]);
+    sky.push([c0,r0,w,h])};
+  const tree=(x,r0,th,sc)=>{rect(x-1,r0,2,2,WOOD);fir(x,r0+2,th,sc,lights);const S=r0+2+3*th+5;put(STAR,x-3,S,GOLD);STAR.forEach((l,k)=>[...l].forEach((ch,i)=>{if(ch==='#')starCells.push([(S-k)*C+x-3+i,i+k])}))};
+  const wreath=(x,y,rad)=>{for(let dy=-7;dy<=7;dy++)for(let dx=-7;dx<=7;dx++){const d=Math.hypot(dx,dy),j=(y+dy)*C+x+dx,h=hv(j*3);if(d<=rad&&d>=rad-2.7){G[j]=h>.84?RED:h<.13?GOLD:GREEN;if(h<.13)lights.push(j)}}
+    put(['r.r','ryr','r.r'],x-1,y-Math.round(rad)+2,{r:RED,y:GOLD})};
+  if(!wide){                                                                                     // 세로: 맨틀 위 큰 창, 벽난로 양옆에 선물과 작은 나무
+    const r0=m0+9;win(5,r0,C-10,top-r0+1);wreath(cx,m0-5,4.5);
+    put(BIGGIFT,2,g0+5,{r:GREEN,y:GOLD});put(GIFT,3,g0+10,{r:CREAM,y:RED});
+    rect(C-7,g0,2,2,WOOD);fir(C-6,g0+2,5,.24,lights);G[(g0+17)*C+C-7]=G[(g0+17)*C+C-6]=GOLD}
+  else{                                                                                          // 가로: 왼쪽 창문과 선물, 오른쪽 트리(아주 넓으면 양쪽에 창문+트리), 위에는 갈런드
+    const sw=fx0-3-E,two=sw>=54,slot=two?sw/2:sw,th=Math.floor((top-6-g0-7)/3),sc=Math.min(th/11,(slot/2-2)/17),ww=Math.min(31,slot-3|0),r0=g0+18;
+    const L=fx0-4-slot/2|0,Rr=fx0+fw+4+slot/2|0;
+    for(const x of two?[L,Rr]:[L]){win(x-(ww>>1),r0,ww,top-6-r0+1);put(BIGGIFT,x-9,g0+5,{r:RED,y:GOLD});put(GIFT,x-8,g0+10,{r:CREAM,y:RED});put(GIFT,x,g0+4,{r:GREEN,y:GOLD});put(BIGGIFT,x+6,g0+5,{r:CREAM,y:RED})}
+    for(const x of two?[L-slot|0,Rr+slot|0]:[Rr])tree(x,g0,th,sc);
+    wreath(cx,Math.min(mi+16,top-11),6.4);
+    for(let c=E;c<C-E;c++){const k=mod(c-cx,22),r=top-Math.round(1.6*(1-Math.cos(TAU*k/22)));G[r*C+c]=G[(r-1)*C+c]=GREEN;if(c%4===0){G[r*C+c]=GOLD;lights.push(r*C+c)}if(k===11)rect(c,r-2,2,1,RED)}
+    for(let r=g0;r<=top;r++){const o=[0,1,2,1][r%4];G[r*C+1+o]=G[r*C+C-2-o]=CREAM}}                // 양옆 테두리 띠
+  // 맨틀 위 소품: 놋쇠 받침 초, 선물, 작은 나무
+  const candle=(c,h)=>{rect(c-1,mi,4,1,GOLD);rect(c,mi+1,2,h,CREAM);const j=(mi+h+1)*C+c+(h&1);G[j]=YELLOW;flames.push(j)};
+  {const d=wide?0:1;candle(fx0+1,5-d);candle(fx0+6,3-d);candle(fx0+fw-3,5-d);candle(fx0+fw-8,3-d);candle(cx-1,4-d)}
+  put(GIFT,cx-10,mi+4,{r:RED,y:GOLD});put(['..s..','..g..','.ggg.','.ggg.','ggggg','..w..'],cx+5,mi+5,{s:GOLD,g:GREEN,w:WOOD});
+  for(let r=g0;r<=top;r++)for(let c=E;c<C-E;c++)if(G[r*C+c]===NAVY&&r%6===(c%6?-1:0)+(c%6===3?4:0))G[r*C+c]=TAN;   // 벽의 점무늬
+  // 창밖 산타 썰매: [색, 다리 모양(0=항상,1,2)]
+  train=new Map();
+  const tp=(bm,c0,r,col,fr=0)=>bm.forEach((l,k)=>[...l].forEach((ch,i)=>{if(ch!=='.')train.set((7-r-k)*1000+c0+i,[col,fr])}));   // 위에서 r줄 내려온 곳
+  tp(['............','............','............','..........##','#######...#.','##########..','.########...','############'],4,0,RED);
+  tp(['...##..','..###..','..###..','.#####.'],5,0,CREAM);tp(['##','##'],4,2,GREEN);
+  for(const c0 of[20,29,38,47]){tp(['....#.#','....###','...####','...##..','#####..','.####..'],c0,0,TAN);tp(['.#..#..','.#..#..'],c0,6,TAN,1);tp(['#....#.','#....#.'],c0,6,TAN,2);
+    for(let c=c0-3;c<c0;c++)if(c>15)train.set(3000+c,[GOLD,0])}
+  train.set(5054,[RED,0]);train.set(4001,[CREAM,0]);train.set(2000,[GOLD,1]);train.set(6002,[GOLD,1]);train.set(3000,[CREAM,2]);train.set(5001,[GOLD,2]);
+  for(let c=0;c<C;c+=3)G[(R-2)*C+c]=1}
+// 완성 뒤 sec초의 코 색을 want에 덮어쓴다. 모든 주기는 LOOP의 약수라 한 바퀴 뒤 똑같아진다.
+function dynamic(sec){
+  for(const j of lights){const per=[1,1.5,2,3][hv(j)*4|0],o=hv(j+9)*per*2;if(Math.floor((sec+o)/per)-Math.floor(o/per)&1)want[j]=4-want[j]}   // 전구: 금색↔크림
+  for(const[j,d]of starCells)if((d+Math.floor(sec*2))%4===0)want[j]=CREAM;
+  {// 불꽃: 칸마다 높이가 일렁이고, 아래는 노랑·가운데 주황·끝은 빨강. 1/8초마다 코 색이 바뀐다
+    const{x0,w,r0,H}=fire,ph=TAU*Math.floor(sec*8)/8/LOOP;
+    for(let i=0;i<w;i++){const prof=1-Math.pow(Math.abs((i+.5)/w*2-1),1.7),h=Math.min(H,Math.max(1,Math.round(H*(.3+.7*prof)*(.82+.2*Math.sin(i*.9+ph*18)+.14*Math.sin(i*2.3-ph*31)+.1*Math.sin(i*.37+ph*7)))));
+      for(let y=0;y<h;y++){const j=(r0+y)*C+x0+i;if(G[j]!==COAL)break;want[j]=y/h<.34*prof+.08?YELLOW:y/h<.68?ORANGE:RED}}
+    for(let k=0;k<6;k++){const span=[8,10,12][k%3],y=Math.floor(sec*5+hv(k)*span)%span,j=(r0+(H>>1)+y)*C+x0+1+(hv(k*5+1)*(w-2)|0);if(y<span-3&&want[j]===COAL)want[j]=GOLD}}   // 튀는 불티
+  for(const j of flames){want[j]=[YELLOW,ORANGE,GOLD][Math.floor(sec*4+hv(j)*3)%3];if((Math.floor(sec*4)+j)%4<2&&(G[j+C]===NAVY||G[j+C]===NIGHT||G[j+C]===TAN))want[j+C]=YELLOW}   // 촛불
+  // 산타: 한 바퀴에 한 번, 2초부터 창밖 왼쪽에서 오른쪽으로 한 코씩 지나간다
+  const sm=sec%LOOP,xa=Math.min(...sky.map(w=>w[0]))-56,span=Math.max(...sky.map(w=>w[0]+w[2]))-xa,sp=Math.max(6,span/20),n=sec<2?-1:Math.floor((sec-2)/LOOP);
+  if(pass===-2)pass=n;else if(n!==pass){if(n>pass)cue('sleigh');pass=n}
+  if(sm>=2&&(sm-2)*sp<span){const off=Math.floor((sm-2)*sp),fr=1+(off>>1&1),[,r0,,h]=sky[0],st=r0+h-3;
+    for(const[k,[col,f]]of train){if(f&&f!==fr)continue;const c=xa+k%1000+off,j=(st-7+(k/1000|0))*C+c;if(c>=0&&c<C&&(G[j]===NIGHT||G[j]===MOON))want[j]=col}}
+  for(const[c,r0,k,lo,n2]of snow){const j=(lo+mod(r0-lo-Math.floor(k*n2*sec/LOOP),n2))*C+c;if(want[j]===NIGHT)want[j]=CREAM}}                 // 창밖에 내리는 눈
+
+/* ---------- 코(스티치) 그림: 통통한 V자 털실 두 가닥 ---------- */
+function sprite(ci,v,purl){
+  const k=ci*8+v*2+purl;if(SPR[k])return SPR[k];
+  const s=mk(Math.ceil(SW*KS)+2,Math.ceil(SH*1.6*KS)),x=s.getContext('2d');x.scale(KS,KS);
+  const c=COL[ci],f=.9+.07*v,w=SW*.44;
+  x.fillStyle=rgb(c,.36*f);x.fillRect(0,SH*.08,SW+1,SH*1.24);
+  const strand=(path)=>{x.lineCap='round';
+    x.strokeStyle=rgb(c,.55*f);x.lineWidth=w;path(0,0);x.stroke();
+    x.strokeStyle=rgb(c,.98*f);x.lineWidth=w*.74;path(-.5,-.6);x.stroke();
+    x.strokeStyle=rgb(c,1.12*f,.08);x.lineWidth=w*.3;path(-1.1,-1.1);x.stroke()};
+  if(purl)strand((ox,oy)=>{x.beginPath();x.moveTo(SW*.1+ox,SH*.85+oy);x.quadraticCurveTo(SW*.5+ox,SH*.2+oy,SW*.9+ox,SH*.85+oy)});
+  else for(const sg of[-1,1]){const x0=SW*(.5+sg*.31),x1=SW*.5+sg*.6;
+    strand((ox,oy)=>{x.beginPath();x.moveTo(x0+ox,SH*.14+oy);x.quadraticCurveTo(x0+(x1-x0)*.12+ox,SH*.9+oy,x1+ox,SH*1.36+oy)});
+    x.strokeStyle='rgba(0,0,0,.16)';x.lineWidth=.7;x.lineCap='butt';                       // 실의 꼬임 결
+    for(let q=0;q<5;q++){const u=.12+q*.19,px=x0+(x1-x0)*u*u,py=SH*(.14+1.2*u);x.beginPath();x.moveTo(px-w*.36,py+sg*1.6);x.lineTo(px+w*.36,py-sg*1.6);x.stroke()}}
+  x.strokeStyle=rgb(c,1.2,.2);x.lineWidth=.35;x.globalAlpha=.5;                              // 보풀
+  for(let q=0;q<7;q++){const a=hv(ci*99+v*7+q)*TAU,px=hv(q*31+v)*SW,py=SH*(.2+hv(q*57+ci)*1.1);x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a)*3.2,py+Math.sin(a)*3.2);x.stroke()}
+  return SPR[k]=s}
+
+/* ---------- 바탕: 밝은 참나무 책상 + 털실 뭉치 ---------- */
+function makeTable(){
+  tableC=mk(cv.width,cv.height);const x=tableC.getContext('2d'),Rn=mulberry(1224);x.scale(K,K);
+  let g=x.createLinearGradient(0,0,VW,VH);g.addColorStop(0,'#d9bd94');g.addColorStop(1,'#b99468');x.fillStyle=g;x.fillRect(0,0,VW,VH);
+  for(let i=0,n=2400*VW*VH/2073600;i<n;i++){const X=Rn()*VW,y=Rn()*VH,l=80+Rn()*500;x.strokeStyle=`rgba(${Rn()<.5?'120,80,40':'255,240,210'},${.03+Rn()*.08})`;x.lineWidth=.6+Rn()*2;x.beginPath();x.moveTo(X,y);x.bezierCurveTo(X+Rn()*8-4,y+l*.3,X+Rn()*8-4,y+l*.6,X+Rn()*6-3,y+l);x.stroke()}
+  for(let yy=640;yy<VH;yy+=670){x.strokeStyle='rgba(70,40,15,.35)';x.lineWidth=2;x.beginPath();x.moveTo(0,yy);x.lineTo(VW,yy+6);x.stroke()}
+  for(const[bx,by,br,ci]of balls){const c=COL[ci];                                             // 털실 뭉치
+    x.save();x.filter=`blur(${14*K}px)`;x.fillStyle='rgba(60,30,10,.45)';x.beginPath();x.arc(bx+14,by+22,br,0,TAU);x.fill();x.restore();
+    g=x.createRadialGradient(bx-br*.34,by-br*.38,10,bx,by,br);g.addColorStop(0,rgb(c,1,.12));g.addColorStop(.7,rgb(c,.95));g.addColorStop(1,rgb(c,.72));x.fillStyle=g;x.beginPath();x.arc(bx,by,br,0,TAU);x.fill();
+    x.save();x.beginPath();x.arc(bx,by,br,0,TAU);x.clip();x.lineWidth=3.6;
+    for(let i=0;i<150;i++){const a=Rn()*Math.PI,d=(Rn()-.5)*br*2;x.strokeStyle=i%3?rgb(c,.6):rgb(c,1.05,.1);x.globalAlpha=i%3?.38:.6;
+      x.beginPath();x.ellipse(bx+Math.cos(a+Math.PI/2)*d,by+Math.sin(a+Math.PI/2)*d,br*1.25,br*.42,a,0,TAU);x.stroke()}x.restore()}
+  // 편물 그림자는 흐림이 무거워서 작게 한 번만 그려 두고 늘려 쓴다
+  const q=K/3;shadowC=mk(Math.ceil((C*SW+80)*q),Math.ceil((R*SH+86)*q));const s=shadowC.getContext('2d');s.filter=`blur(${12*q}px)`;s.fillStyle='rgba(60,30,8,.5)';s.fillRect(40*q,40*q,C*SW*q,(R*SH+6)*q)}
+
+/* ---------- 편물 레이어: 떠진 코를 차례로 쌓아 그리고, 완성 뒤에는 색이 바뀐 코만 다시 그린다 ---------- */
+const cellY=(r,c)=>BY-(r+1)*SH+1.6*Math.sin(c*.33+r*.21)+1.2*Math.sin(r*.5);
+const sx=c=>Math.round((PX+c*SW-KX0)*KS),sy=(r,c)=>Math.round((cellY(r,c)-SH*.12-KY0)*KS);
+// 코 그림은 칸 너비만큼만 잘라 그려서 옆 칸을 건드리지 않게 한다(다시 그릴 때 옆 코에 옛 색이 남지 않도록)
+function stitch(r,c){const j=r*C+c,s=sprite(cur[j],hv(j*7)*4|0,PURL[j]),w=sx(c+1)-sx(c);kx.drawImage(s,0,0,w,s.height,sx(c),sy(r,c),w,s.height)}
+// 코는 윗단·아랫단과 겹쳐 있어서, 그 코 자리만 오려 놓고 아랫단→자기→윗단 순서로 다시 그린다
+function restitch(r,c){kx.save();kx.beginPath();kx.rect(sx(c),sy(r,c),sx(c+1)-sx(c),Math.ceil(SH*1.6*KS));kx.clip();for(let q=r-1;q<=r+1;q++)if(q>=0&&q<R&&cur[q*C+c]!==255)stitch(q,c);kx.restore()}
+
+function needle(x,p,len,ang,tipCol){x.save();x.translate(...p);x.rotate(ang);
+  x.fillStyle='rgba(50,25,8,.22)';x.beginPath();x.roundRect(6,12,len,11,5);x.fill();
+  const g=x.createLinearGradient(0,-7,0,7);g.addColorStop(0,'#f3ddb0');g.addColorStop(.35,'#e2bd80');g.addColorStop(1,'#9c7340');x.fillStyle=g;
+  x.beginPath();x.moveTo(-16,0);x.lineTo(6,-6.5);x.lineTo(len,-6.5);x.lineTo(len,6.5);x.lineTo(6,6.5);x.closePath();x.fill();
+  x.fillStyle=tipCol;x.beginPath();x.arc(len+6,0,12,0,TAU);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(len+2,-4,4,0,TAU);x.fill();x.restore()}
+
+function render(t){
+  const prog=Math.min(1,Math.max(0,(t-T0)/(T1-T0))),n=Math.min(N,Math.floor(prog*N)),sec=Math.max(0,t-BUILD);
+  want.set(G);dynamic(sec);
+  if(n<drawn){kx.clearRect(0,0,knitC.width,knitC.height);cur.fill(255)}                          // 시간이 뒤로 가면 처음부터 다시 뜬다
+  for(let i=0;i<n;i++){const r=i/C|0,k=i%C,c=r&1?C-1-k:k,j=r*C+c;if(cur[j]!==want[j]){const fresh=cur[j]===255;cur[j]=want[j];fresh?stitch(r,c):restitch(r,c)}}
+  drawn=n;
+  const i=Math.min(N-1,n),r=i/C|0,c=r&1?C-1-i%C:i%C,top0=BY-R*SH,topY=BY-Math.floor(Math.min(R,n/C))*SH;   // 단마다 방향을 바꿔 뜬다
+  const z=1+(land?.2:.32)*(1-ease((t-8)/6)),cy=Math.min(VH-VH/2/z,Math.max(VH/2/z,topY+230)),out=ease((t-T1-.1)/1.1);
+  ctx.setTransform(K*z,0,0,K*z,K*(VW/2-z*VW/2),K*(VH/2-z*cy));ctx.globalAlpha=1;
+  ctx.drawImage(tableC,0,0,VW,VH);
+  if(n>0){const q=K/3,d=40+topY-top0;ctx.drawImage(shadowC,0,d*q,shadowC.width,shadowC.height-d*q,PX-32,topY+14,C*SW+80,R*SH+86-d)}
+  ctx.drawImage(knitC,KX0,KY0,knitC.width/KS,knitC.height/KS);
+  {// 불빛: 아궁이가 떠진 뒤부터 벽난로 둘레에 따뜻한 빛이 일렁인다
+    const on=ease((n/C-fire.r0-3)/6),gx=PX+cx*SW,gy=BY-(fire.r0+3)*SH,rad=fire.fw*SW*.95;
+    if(on>0){const g=ctx.createRadialGradient(gx,gy,0,gx,gy,rad);g.addColorStop(0,`rgba(255,150,60,${on*(.2+.03*Math.sin(TAU*sec*37/LOOP)+.03*Math.sin(TAU*sec*53/LOOP))})`);g.addColorStop(1,'rgba(255,120,40,0)');
+      ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(gx-rad,gy-rad,rad*2,rad*2);ctx.globalCompositeOperation='source-over'}}
+  // 바늘에 걸린 코 + 바늘 두 개 + 뭉치로 이어진 실
+  const ny=topY-3-out*40,nx=PX+(c+.5)*SW,col=COL[want[r*C+c]],[bx,by]=balls[0];
+  if(out<1){
+    ctx.globalAlpha=1-out;
+    needle(ctx,[PX-70-out*(VW+300),ny],C*SW+120,0,'#b03040');
+    ctx.lineCap='round';
+    for(let k=0;k<C;k++){const rr=Math.min(R-1,k===c?r:(r&1?(k>c?r:r-1):(k<c?r:r-1))),cc=COL[rr<0?1:want[rr*C+k]],X=PX+k*SW;
+      ctx.strokeStyle=rgb(cc,.6);ctx.lineWidth=6.4;ctx.beginPath();ctx.moveTo(X+SW*.2,ny+9);ctx.quadraticCurveTo(X+SW*.5,ny-13,X+SW*.8,ny+9);ctx.stroke();
+      ctx.strokeStyle=rgb(cc,1.02);ctx.lineWidth=4.2;ctx.beginPath();ctx.moveTo(X+SW*.2-.5,ny+8.5);ctx.quadraticCurveTo(X+SW*.5-.5,ny-13.5,X+SW*.8-.5,ny+8.5);ctx.stroke()}
+    if(t>=T0&&t<T1){ // 지금 뜨는 코로 이어진 실과 오른손 바늘
+      ctx.strokeStyle='rgba(60,30,8,.25)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(nx+5,ny+9);ctx.bezierCurveTo(nx+160,ny-90,bx-205,by+210,bx-25,by+88);ctx.stroke();
+      ctx.strokeStyle=rgb(col,.95);ctx.lineWidth=5.4;ctx.beginPath();ctx.moveTo(nx,ny);ctx.bezierCurveTo(nx+150,ny-110,bx-215,by+180,bx-33,by+72);ctx.stroke();
+      ctx.strokeStyle=rgb(col,1.15,.1);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(nx-1,ny-1.5);ctx.bezierCurveTo(nx+149,ny-112,bx-216,by+178,bx-34,by+70);ctx.stroke();
+      needle(ctx,[nx-4,ny+2],640,-.42,'#2e7a4e')}
+    ctx.globalAlpha=1}
+  ctx.setTransform(K,0,0,K,0,0);
+  const D=Math.hypot(VW,VH),g=ctx.createRadialGradient(VW*.33,VH*.29,D*.09,VW/2,VH/2,D*.567);g.addColorStop(0,'rgba(255,250,235,.10)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(40,18,0,.42)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
+
+function resize(w,h,pr){
+  cv.width=Math.round(w*pr);cv.height=Math.round(h*pr);layout(w/h);K=cv.height/VH;
+  G=new Uint8Array(N);PURL=new Uint8Array(N);want=new Uint8Array(N);cur=new Uint8Array(N).fill(255);common();scene();
+  KX0=PX-2;KY0=BY-R*SH-6;KS=Math.min(K*1.2,4600/(C*SW+6),4600/(R*SH+16));                        // 편물은 확대 구간을 생각해 조금 크게 그려 둔다
+  knitC=mk(Math.ceil((C*SW+6)*KS),Math.ceil((R*SH+16)*KS));kx=knitC.getContext('2d');SPR={};drawn=0;makeTable()}
+run({build:BUILD,loop:LOOP,render,resize});
+</script>
+</body>
+</html>
