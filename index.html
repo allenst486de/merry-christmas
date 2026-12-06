@@ -294,7 +294,7 @@ addEventListener('drop',e=>{e.preventDefault();$('add').classList.remove('over')
 CATS.forEach(([id,name])=>{const b=document.createElement('button');b.dataset.id=id;b.textContent=name;b.onclick=()=>{store.set('cat',cat=id);seen.clear();draw()};$('cats').append(b)});
 const ready=fetch('audio/music.json',{cache:'no-cache'}).then(r=>r.json()).then(all=>{for(const[id]of CATS)DEFS[id]=[];for(const t of all){LIB[t.id]=t;(DEFS[t.cat]||[]).push(t.id)}
   for(const id in mine)LIB[id]={title:mine[id],user:1};let pl=store.get('pl',{});
-  if(store.get('plv',1)<4){const np={};for(const c in pl)for(const x of pl[c])if(mine[x]){const k=DEFS[c]?c:'calm';(np[k]=np[k]||[...DEFS[k]]).push(x)}pl=np;store.set('plv',4);store.set('pl',pl)}   // 곡 목록이 바뀔 때마다(지금 4판) 기본곡은 새로, 내 음악만 옮긴다
+  if(store.get('plv',1)<5){const np={};for(const c in pl)for(const x of pl[c])if(mine[x]){const k=DEFS[c]?c:'calm';(np[k]=np[k]||[...DEFS[k]]).push(x)}pl=np;store.set('plv',5);store.set('pl',pl)}   // 곡 목록이 바뀔 때마다(지금 5판) 기본곡은 새로, 내 음악만 옮긴다
   for(const[id]of CATS)lists[id]=pl[id]?pl[id].filter(x=>LIB[x]):[...DEFS[id]];if(!lists[cat])cat='calm';draw()}).catch(()=>note('음악 목록을 불러오지 못했어요'));
 
 /* ---------- 효과음: 녹음 3개(장작불·작은 종·썰매 방울) + 코드로 합성 2개(눈바람·종소리) ---------- */

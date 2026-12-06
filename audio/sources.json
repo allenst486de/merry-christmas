@@ -49,34 +49,6 @@
   "dur": "131"
  },
  {
-  "id": "away-in-a-manger-admiralbob",
-  "title": "Away in a Manger by admiralbob77 (ccMixter)",
-  "page": "https://ccmixter.org/files/admiralbob77/34565",
-  "license": "CC BY 3.0",
-  "dur": "104"
- },
- {
-  "id": "it-came-upon-the-midnight-clear",
-  "title": "It Came Upon a Midnight Clear - Singing Sergeants - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:It_Came_Upon_a_Midnight_Clear_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "109"
- },
- {
-  "id": "toyland-jeffspeed",
-  "title": "Toyland by JeffSpeed68 (ccMixter)",
-  "page": "https://ccmixter.org/files/JeffSpeed68/58953",
-  "license": "CC BY 3.0",
-  "dur": "207"
- },
- {
-  "id": "o-tannenbaum-ss",
-  "title": "O Tannenbaum - Singing Sergeants - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:O_Tannenbaum_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "100"
- },
- {
   "id": "music-box-robotham",
   "title": "Wooden Christmas Music Box Mark Robotham 2021.opus",
   "page": "https://commons.wikimedia.org/wiki/File:Wooden_Christmas_Music_Box_Mark_Robotham_2021.opus",
@@ -96,13 +68,6 @@
   "page": "https://commons.wikimedia.org/wiki/File:Joy_to_the_World_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3",
   "license": "Public domain",
   "dur": "124"
- },
- {
-  "id": "merry-christmas-mixters",
-  "title": "Merry Christmas Mixters! by Briareus (ccMixter)",
-  "page": "https://ccmixter.org/files/Briareus/24473",
-  "license": "CC BY 3.0",
-  "dur": "233"
  },
  {
   "id": "jingle-bells",
@@ -133,34 +98,6 @@
   "dur": "162"
  },
  {
-  "id": "up-on-the-housetop-mindmap",
-  "title": "Up on the Housetop by mindmapthat (ccMixter)",
-  "page": "https://ccmixter.org/files/mindmapthat/60750",
-  "license": "CC BY 3.0",
-  "dur": "168"
- },
- {
-  "id": "carol-of-the-bells-ukrainian",
-  "title": "Carol of the Bells, Ukrainian - Concert Band - United States Air Force Heritage of America Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Carol_of_the_Bells,_Ukrainian_-_Concert_Band_-_United_States_Air_Force_Heritage_of_America_Band.mp3",
-  "license": "Public domain",
-  "dur": "138"
- },
- {
-  "id": "little-christmas-music",
-  "title": "A Little Christmas Music by lena_orsa (ccMixter)",
-  "page": "https://ccmixter.org/files/lena_orsa/56934",
-  "license": "CC BY 3.0",
-  "dur": "115"
- },
- {
-  "id": "o-come-all-ye-funky",
-  "title": "O Come All Ye Funky by admiralbob77 (ccMixter)",
-  "page": "https://ccmixter.org/files/admiralbob77/64417",
-  "license": "CC BY 3.0",
-  "dur": "137"
- },
- {
   "id": "celebration-of-carols",
   "title": "Celebration of Carols - Concert Band - United States Air Force Band of the Rockies.mp3",
   "page": "https://commons.wikimedia.org/wiki/File:Celebration_of_Carols_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3",
@@ -168,32 +105,11 @@
   "dur": "231"
  },
  {
-  "id": "fight-the-blues",
-  "title": "Fight The Blues For Christmas (2021) by speck (ccMixter)",
-  "page": "https://ccmixter.org/files/speck/64470",
-  "license": "CC BY 3.0",
-  "dur": "240"
- },
- {
-  "id": "merry-yuletide-speck",
-  "title": "Merry Yuletide (Safety First mix) by speck (ccMixter)",
-  "page": "https://ccmixter.org/files/speck/60799",
-  "license": "CC BY 3.0",
-  "dur": "187"
- },
- {
   "id": "jingle-cowbells",
   "title": "Jingle Cowbells by Admiral Bob (ccMixter)",
   "page": "https://ccmixter.org/files/admiralbob77/64418",
   "license": "CC BY 3.0",
   "dur": "227"
- },
- {
-  "id": "love-and-spice-silent-night",
-  "title": "Love and Spice, Silent Night by texasradiofish (ccMixter)",
-  "page": "https://ccmixter.org/files/texasradiofish/55191",
-  "license": "CC BY 3.0",
-  "dur": "193"
  },
  {
   "id": "stille-nacht-polyphon",
@@ -222,5 +138,82 @@
   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2100021",
   "license": "CC BY 4.0",
   "dur": "135"
+ },
+ {
+  "id": "bartmann-tannenbaum",
+  "title": "O Tannenbaum by John Bartmann (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:John_Bartmann_-_Oh_Tannenbaum.ogg",
+  "license": "CC BY 4.0",
+  "dur": "122"
+ },
+ {
+  "id": "bartmann-auld-lang-syne",
+  "title": "Auld Lang Syne by John Bartmann (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:John_Bartmann_-_Auld_Lang_Syne.ogg",
+  "license": "CC BY 4.0",
+  "dur": "142"
+ },
+ {
+  "id": "macleod-angels",
+  "title": "Angels We Have Heard on High by Kevin MacLeod (incompetech)",
+  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100329",
+  "license": "CC BY 4.0",
+  "dur": "144"
+ },
+ {
+  "id": "waltz-of-the-flowers",
+  "title": "Waltz of the Flowers (Tchaikovsky) by Tchaikovsky (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:Pyotr_Ilyich_Tchaikovsky_Valzer_dei_fiori.ogg",
+  "license": "Public domain",
+  "dur": "384"
+ },
+ {
+  "id": "adeste-instrumental",
+  "title": "Adeste Fideles (instrumental) by CambridgeBayWeather (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:Adeste_Fideles_-_instrumental.oga",
+  "license": "CC BY-SA 3.0",
+  "dur": "124"
+ },
+ {
+  "id": "macleod-jingle-bells",
+  "title": "Jingle Bells (Happy) by Kevin MacLeod (incompetech)",
+  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100889",
+  "license": "CC BY 4.0",
+  "dur": "138"
+ },
+ {
+  "id": "russian-dance",
+  "title": "Russian Dance (Nutcracker) by Philip Milman (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Nutcracker_Suite_-_Russian_Dance_-_Philip_Milman_-_Lud_and_Schlatts_Musical_Emporium.wav",
+  "license": "CC BY 3.0",
+  "dur": "145"
+ },
+ {
+  "id": "etincelles",
+  "title": "Étincelles (Waldteufel) by Waldteufel (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:%C3%89tincelles_(op._229)_(1889).ogg",
+  "license": "CC BY 3.0",
+  "dur": "389"
+ },
+ {
+  "id": "bach-jauchzet",
+  "title": "Jauchzet, frohlocket (Bach) by St Matthew's Choir, Phiroz Dalal (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:Bach_-_Christmas_Oratorio_(Dalal)_-_01_Jauchzet,_frohlokket.ogg",
+  "license": "CC BY 3.0",
+  "dur": "496"
+ },
+ {
+  "id": "macleod-jingle-bells-calm",
+  "title": "Jingle Bells (Celesta) by Kevin MacLeod (incompetech)",
+  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100188",
+  "license": "CC BY 4.0",
+  "dur": "138"
+ },
+ {
+  "id": "hoexter-glockenspiel",
+  "title": "Süßer die Glocken nie klingen (Glockenspiel) by Höxter Glockenspiel (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:H%C3%B6xter_Glockenspiel_S%C3%BC%C3%9Fer_die_Glocken.ogg",
+  "license": "CC BY-SA 4.0",
+  "dur": "160"
  }
 ]

@@ -7,11 +7,25 @@
   "by": "Starlifter and Roots in Blue · 미 공군 군악대"
  },
  {
+  "id": "waltz-of-the-flowers",
+  "title": "Waltz of the Flowers (Tchaikovsky)",
+  "cat": "calm",
+  "dur": 384,
+  "by": "Tchaikovsky"
+ },
+ {
   "id": "jingle-bells",
   "title": "Jingle Bells",
   "cat": "calm",
   "dur": 119,
   "by": "Starlifter and Roots in Blue · 미 공군 군악대"
+ },
+ {
+  "id": "bartmann-tannenbaum",
+  "title": "O Tannenbaum",
+  "cat": "calm",
+  "dur": 122,
+  "by": "John Bartmann"
  },
  {
   "id": "still-still-still-snowflake",
@@ -21,6 +35,13 @@
   "by": "snowflake"
  },
  {
+  "id": "macleod-angels",
+  "title": "Angels We Have Heard on High",
+  "cat": "calm",
+  "dur": 144,
+  "by": "Kevin MacLeod"
+ },
+ {
   "id": "o-holy-night",
   "title": "O Holy Night",
   "cat": "calm",
@@ -28,11 +49,11 @@
   "by": "Starlifter and Roots in Blue · 미 공군 군악대"
  },
  {
-  "id": "little-christmas-music",
-  "title": "A Little Christmas Music",
+  "id": "adeste-instrumental",
+  "title": "Adeste Fideles (instrumental)",
   "cat": "calm",
-  "dur": 115,
-  "by": "lena_orsa"
+  "dur": 124,
+  "by": "CambridgeBayWeather"
  },
  {
   "id": "silent-night-snowflake",
@@ -42,32 +63,11 @@
   "by": "snowflake"
  },
  {
-  "id": "it-came-upon-the-midnight-clear",
-  "title": "It Came Upon the Midnight Clear",
+  "id": "bartmann-auld-lang-syne",
+  "title": "Auld Lang Syne",
   "cat": "calm",
-  "dur": 109,
-  "by": "Singing Sergeants · 미 공군 군악대"
- },
- {
-  "id": "away-in-a-manger-admiralbob",
-  "title": "Away in a Manger",
-  "cat": "calm",
-  "dur": 104,
-  "by": "Admiral Bob"
- },
- {
-  "id": "o-tannenbaum-ss",
-  "title": "O Tannenbaum",
-  "cat": "calm",
-  "dur": 100,
-  "by": "Singing Sergeants · 미 공군 군악대"
- },
- {
-  "id": "toyland-jeffspeed",
-  "title": "Toyland",
-  "cat": "calm",
-  "dur": 207,
-  "by": "JeffSpeed68"
+  "dur": 142,
+  "by": "John Bartmann"
  },
  {
   "id": "carols-of-the-season",
@@ -77,13 +77,6 @@
   "by": "Singing Sergeants · 미 공군 군악대"
  },
  {
-  "id": "merry-christmas-mixters",
-  "title": "Merry Christmas Mixters!",
-  "cat": "calm",
-  "dur": 233,
-  "by": "Briareus"
- },
- {
   "id": "carol-of-the-bells",
   "title": "Carol of the Bells",
   "cat": "fun",
@@ -91,11 +84,25 @@
   "by": "Concert Band · 미 공군 군악대"
  },
  {
+  "id": "macleod-jingle-bells",
+  "title": "Jingle Bells (Happy)",
+  "cat": "fun",
+  "dur": 138,
+  "by": "Kevin MacLeod"
+ },
+ {
   "id": "jingle-cowbells",
   "title": "Jingle Cowbells",
   "cat": "fun",
   "dur": 227,
-  "by": "Admiral Bob"
+  "by": "admiralbob77"
+ },
+ {
+  "id": "russian-dance",
+  "title": "Russian Dance (Nutcracker)",
+  "cat": "fun",
+  "dur": 145,
+  "by": "Philip Milman"
  },
  {
   "id": "deck-the-halls-macleod",
@@ -105,18 +112,18 @@
   "by": "Kevin MacLeod"
  },
  {
+  "id": "etincelles",
+  "title": "Étincelles (Waldteufel)",
+  "cat": "fun",
+  "dur": 389,
+  "by": "Waldteufel"
+ },
+ {
   "id": "joy-to-the-world",
   "title": "Joy to the World",
   "cat": "fun",
   "dur": 124,
   "by": "Starlifter and Roots in Blue · 미 공군 군악대"
- },
- {
-  "id": "merry-yuletide-speck",
-  "title": "Merry Yuletide (Safety First mix)",
-  "cat": "fun",
-  "dur": 187,
-  "by": "speck"
  },
  {
   "id": "sugar-plum-macleod",
@@ -126,11 +133,11 @@
   "by": "Kevin MacLeod"
  },
  {
-  "id": "up-on-the-housetop-mindmap",
-  "title": "Up on the Housetop",
+  "id": "bach-jauchzet",
+  "title": "Jauchzet, frohlocket (Bach)",
   "cat": "fun",
-  "dur": 168,
-  "by": "mindmapthat"
+  "dur": 496,
+  "by": "St Matthew's Choir, Phiroz Dalal"
  },
  {
   "id": "celebration-of-carols",
@@ -140,34 +147,6 @@
   "by": "Concert Band · 미 공군 군악대"
  },
  {
-  "id": "love-and-spice-silent-night",
-  "title": "Love and Spice, Silent Night",
-  "cat": "fun",
-  "dur": 193,
-  "by": "texasradiofish"
- },
- {
-  "id": "o-come-all-ye-funky",
-  "title": "O Come All Ye Funky",
-  "cat": "fun",
-  "dur": 137,
-  "by": "Admiral Bob"
- },
- {
-  "id": "carol-of-the-bells-ukrainian",
-  "title": "Carol of the Bells (Ukrainian)",
-  "cat": "fun",
-  "dur": 138,
-  "by": "Concert Band · 미 공군 군악대"
- },
- {
-  "id": "fight-the-blues",
-  "title": "Fight the Blues for Christmas",
-  "cat": "fun",
-  "dur": 240,
-  "by": "speck"
- },
- {
   "id": "music-box-robotham",
   "title": "Wooden Christmas Music Box",
   "cat": "box",
@@ -175,11 +154,25 @@
   "by": "Mark Robotham"
  },
  {
+  "id": "macleod-jingle-bells-calm",
+  "title": "Jingle Bells (Celesta)",
+  "cat": "box",
+  "dur": 138,
+  "by": "Kevin MacLeod"
+ },
+ {
   "id": "adeste-fideles-waltz",
   "title": "Adeste Fideles Waltz",
   "cat": "box",
   "dur": 135,
   "by": "Kevin MacLeod"
+ },
+ {
+  "id": "hoexter-glockenspiel",
+  "title": "Süßer die Glocken nie klingen (Glockenspiel)",
+  "cat": "box",
+  "dur": 160,
+  "by": "Höxter Glockenspiel"
  },
  {
   "id": "stille-nacht-polyphon",
