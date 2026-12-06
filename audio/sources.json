@@ -21,18 +21,25 @@
   "dur": "43.833469"
  },
  {
-  "id": "silent-night-starlifter",
-  "title": "Silent Night (2020) - Starlifter and Roots in Blue - United States Air Force Band of Mid-America.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Silent_Night_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3",
-  "license": "Public domain",
-  "dur": "283"
- },
- {
   "id": "we-wish-you-a-merry-christmas",
   "title": "We Wish You a Merry Christmas (2020) - Starlifter and Roots in Blue - United States Air Force Band of Mid-America.mp3",
   "page": "https://commons.wikimedia.org/wiki/File:We_Wish_You_a_Merry_Christmas_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3",
   "license": "Public domain",
   "dur": "135"
+ },
+ {
+  "id": "what-child-macleod",
+  "title": "What Child is This (ISRC USUAN1100012).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:What_Child_is_This_(ISRC_USUAN1100012).mp3",
+  "license": "CC BY 3.0",
+  "dur": "140"
+ },
+ {
+  "id": "music-box-robotham",
+  "title": "Wooden Christmas Music Box Mark Robotham 2021.opus",
+  "page": "https://commons.wikimedia.org/wiki/File:Wooden_Christmas_Music_Box_Mark_Robotham_2021.opus",
+  "license": "CC BY 3.0",
+  "dur": "225"
  },
  {
   "id": "o-holy-night",
@@ -42,25 +49,18 @@
   "dur": "163"
  },
  {
-  "id": "the-first-noel",
-  "title": "The First Noel (2020) - Starlifter and Roots in Blue - United States Air Force Band of Mid-America.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:The_First_Noel_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3",
-  "license": "Public domain",
-  "dur": "217"
+  "id": "die-koenige",
+  "title": "DieKoenige.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:DieKoenige.ogg",
+  "license": "CC0",
+  "dur": "134"
  },
  {
-  "id": "o-little-town-of-bethlehem",
-  "title": "O Little Town of Bethlehem (2020) - Starlifter and Roots in Blue - United States Air Force Band of Mid-America.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:O_Little_Town_of_Bethlehem_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3",
-  "license": "Public domain",
-  "dur": "198"
- },
- {
-  "id": "away-in-a-manger-airmen",
-  "title": "Away in a Manger - Airmen of Note - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Away_in_a_Manger_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "340"
+  "id": "daquin-noel-10",
+  "title": "Noël no10 Daquin.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:No%C3%ABl_no10_Daquin.ogg",
+  "license": "CC BY 2.5",
+  "dur": "302"
  },
  {
   "id": "it-came-upon-the-midnight-clear",
@@ -70,53 +70,18 @@
   "dur": "109"
  },
  {
-  "id": "o-come-o-come-emmanuel",
-  "title": "O Come, O Come Emmanuel - United States Air Force Band of the Pacific Northwest.opus",
-  "page": "https://commons.wikimedia.org/wiki/File:O_Come,_O_Come_Emmanuel_-_United_States_Air_Force_Band_of_the_Pacific_Northwest.opus",
-  "license": "Public domain",
-  "dur": "158"
+  "id": "o-little-town-1915",
+  "title": "O Little Town of Bethlehem — The Carol Singers (1915)",
+  "page": "https://archive.org/details/78_o-little-town-of-bethlehem_the-carol-singers-l-h-redner_gbia0192393b",
+  "license": "Public domain (US, 1915년 음반)",
+  "dur": "256"
  },
  {
-  "id": "in-the-bleak-midwinter",
-  "title": "In the Bleak Midwinter - Stellar Brass - United States Air Force Band of the Rockies.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:In_the_Bleak_Midwinter_-_Stellar_Brass_-_United_States_Air_Force_Band_of_the_Rockies.mp3",
-  "license": "Public domain",
-  "dur": "246"
- },
- {
-  "id": "lo-how-a-rose-e-er-blooming",
-  "title": "U.S. Army Band - Lo How a Rose.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Lo_How_a_Rose.ogg",
-  "license": "Public domain",
-  "dur": "130"
- },
- {
-  "id": "this-endris-night",
-  "title": "U.S. Army Band - This Endris Night.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_This_Endris_Night.ogg",
-  "license": "Public domain",
-  "dur": "221"
- },
- {
-  "id": "twas-in-the-moon-of-wintertime",
-  "title": "'Twas in the Moon of Wintertime - Men's Chorus - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:%27Twas_in_the_Moon_of_Wintertime_-_Men%27s_Chorus_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "187"
- },
- {
-  "id": "a-la-nanita-nana",
-  "title": "U.S. Army Band - A la Nanita Nana.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_A_la_Nanita_Nana.ogg",
-  "license": "Public domain",
-  "dur": "100"
- },
- {
-  "id": "gesu-bambino",
-  "title": "Gesu Bambino - Concert Band - United States Air Force Band of Mid-America.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Gesu_Bambino_-_Concert_Band_-_United_States_Air_Force_Band_of_Mid-America.mp3",
-  "license": "Public domain",
-  "dur": "265"
+  "id": "first-noel-1922",
+  "title": "The First Noel — Lewis James & Aeolian Male Quartet (1922)",
+  "page": "https://archive.org/details/78_the-first-noel_lewis-james-and-aeolian-male-quartet_gbia3018790a",
+  "license": "Public domain (US, 1922년 음반)",
+  "dur": "184"
  },
  {
   "id": "o-tannenbaum-ss",
@@ -126,81 +91,11 @@
   "dur": "50"
  },
  {
-  "id": "coventry-carol",
-  "title": "Coventry Carol - Concert Band - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Coventry_Carol_-_Concert_Band_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "49"
- },
- {
-  "id": "angels-of-christmas",
-  "title": "Angels of Christmas - Concert Band - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Angels_of_Christmas_-_Concert_Band_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "222"
- },
- {
-  "id": "hark-ss",
-  "title": "Hark the Herald Angels Sing - Singing Sergeants - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Hark_the_Herald_Angels_Sing_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "115"
- },
- {
   "id": "carols-of-the-season",
   "title": "Carols of the Season - Singing Sergeants - United States Air Force Band.mp3",
   "page": "https://commons.wikimedia.org/wiki/File:Carols_of_the_Season_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3",
   "license": "Public domain",
   "dur": "256"
- },
- {
-  "id": "trg-christmas-lights",
-  "title": "TRG Banks - 04 - Christmas lights.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:TRG_Banks_-_04_-_Christmas_lights.ogg",
-  "license": "CC0",
-  "dur": "191"
- },
- {
-  "id": "trg-christmas-ball",
-  "title": "TRG Banks - 06 - A Christmas ball.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:TRG_Banks_-_06_-_A_Christmas_ball.ogg",
-  "license": "CC0",
-  "dur": "213"
- },
- {
-  "id": "tchaikovsky-waltz-of-the-flowers",
-  "title": "P.I. Tchaikovsky's Waltz of the Flowers Performed by The U.S. Army Band, c. 2019.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:P.I._Tchaikovsky%27s_Waltz_of_the_Flowers_Performed_by_The_U.S._Army_Band,_c._2019.mp3",
-  "license": "Public domain",
-  "dur": "399"
- },
- {
-  "id": "auld-lang-syne",
-  "title": "Auld Land Syne (2020) - Starlifter and Roots in Blue - United States Air Force Band of Mid-America.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Auld_Land_Syne_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3",
-  "license": "Public domain",
-  "dur": "183"
- },
- {
-  "id": "we-three-kings",
-  "title": "We Three Kings of Orient Are - Concert Band - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:We_Three_Kings_of_Orient_Are_-_Concert_Band_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "101"
- },
- {
-  "id": "god-rest-1917",
-  "title": "God Rest You Merry, Gentlemen.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:God_Rest_You_Merry,_Gentlemen.ogg",
-  "license": "Public domain",
-  "dur": "236"
- },
- {
-  "id": "jingle-bells",
-  "title": "Jingle Bells (2020) - Starlifter and Roots in Blue - United States Air Force Band of Mid-America.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Jingle_Bells_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3",
-  "license": "Public domain",
-  "dur": "133"
  },
  {
   "id": "joy-to-the-world",
@@ -210,11 +105,46 @@
   "dur": "132"
  },
  {
+  "id": "jingle-bells",
+  "title": "Jingle Bells (2020) - Starlifter and Roots in Blue - United States Air Force Band of Mid-America.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Jingle_Bells_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3",
+  "license": "Public domain",
+  "dur": "133"
+ },
+ {
+  "id": "deck-the-halls-macleod",
+  "title": "Deck the Halls — Kevin MacLeod (incompetech.com)",
+  "page": "https://incompetech.com/music/royalty-free/",
+  "license": "CC BY 4.0",
+  "dur": "265"
+ },
+ {
+  "id": "sugar-plum-macleod",
+  "title": "Dance of the Sugar Plum Fairy — Kevin MacLeod (incompetech.com)",
+  "page": "https://incompetech.com/music/royalty-free/",
+  "license": "CC BY 4.0",
+  "dur": "120"
+ },
+ {
   "id": "carol-of-the-bells",
   "title": "Carol of the Bells - Concert Band - United States Air Force Band of the Rockies.mp3",
   "page": "https://commons.wikimedia.org/wiki/File:Carol_of_the_Bells_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3",
   "license": "Public domain",
   "dur": "165"
+ },
+ {
+  "id": "hark-edm-audionautix",
+  "title": "Audionautix-com-ccby-harktheheraldangelsedm.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Audionautix-com-ccby-harktheheraldangelsedm.mp3",
+  "license": "CC BY 3.0",
+  "dur": "136"
+ },
+ {
+  "id": "kiddies-1915",
+  "title": "Christmas Morning with the Kiddies — Peerless Orchestra (1915)",
+  "page": "https://archive.org/details/loc-jukebox-652200-christmas-morning-with-the-kiddies",
+  "license": "Public domain (US, 1915년 음반)",
+  "dur": "172"
  },
  {
   "id": "carol-of-the-bells-ukrainian",
@@ -224,102 +154,11 @@
   "dur": "144"
  },
  {
-  "id": "hark-airmen",
-  "title": "Hark, the Herald Angels Sing - Airmen of Note - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Hark,_the_Herald_Angels_Sing_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "478"
- },
- {
-  "id": "good-king-wenceslas",
-  "title": "Good King Wenceslas and His Merry Band - Airmen of Note - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Good_King_Wenceslas_and_His_Merry_Band_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "246"
- },
- {
-  "id": "go-tell-it-airmen",
-  "title": "Go Tell It on the Mountain - Airmen of Note - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Go_Tell_It_on_the_Mountain_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "438"
- },
- {
-  "id": "we-three-kings-airmen",
-  "title": "We Three Kings - Airmen of Note - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:We_Three_Kings_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "361"
- },
- {
-  "id": "o-christmas-tree",
-  "title": "O Christmas Tree - Airmen of Note - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:O_Christmas_Tree_-_Airmen_of_Note_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "347"
- },
- {
-  "id": "here-we-come-a-wassailing",
-  "title": "U.S. Army Band - Here We Come A-wassailing.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Here_We_Come_A-wassailing.ogg",
-  "license": "Public domain",
-  "dur": "59"
- },
- {
-  "id": "pat-a-pan",
-  "title": "Pat-a-pan - Concert Band - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Pat-a-pan_-_Concert_Band_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "43"
- },
- {
-  "id": "angels-we-have-heard",
-  "title": "U.S. Army Band - Angels We Have Heard on High.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Angels_We_Have_Heard_on_High.ogg",
-  "license": "Public domain",
-  "dur": "44"
- },
- {
-  "id": "up-on-the-housetop",
-  "title": "USAFB Up On The Housetop.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:USAFB_Up_On_The_Housetop.ogg",
-  "license": "Public domain",
-  "dur": "229"
- },
- {
-  "id": "fum-fum-fum",
-  "title": "Three European Carols - I. Fum, Fum, Fum - Concert Band - United States Air Force Heritage of America Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Three_European_Carols_-_I._Fum,_Fum,_Fum_-_Concert_Band_-_United_States_Air_Force_Heritage_of_America_Band.mp3",
-  "license": "Public domain",
-  "dur": "69"
- },
- {
-  "id": "parade-of-the-wooden-soldiers",
-  "title": "Parade of the Wooden Soldiers - Concert Band - United States Air Force Band of Mid-America.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Parade_of_the_Wooden_Soldiers_-_Concert_Band_-_United_States_Air_Force_Band_of_Mid-America.mp3",
-  "license": "Public domain",
-  "dur": "231"
- },
- {
-  "id": "le-divin-enfant",
-  "title": "Le Divin Enfant - Galaxy Brass - United States Air Force Band of the Rockies.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:Le_Divin_Enfant_-_Galaxy_Brass_-_United_States_Air_Force_Band_of_the_Rockies.mp3",
-  "license": "Public domain",
-  "dur": "206"
- },
- {
-  "id": "god-rest-ye-merry-gentlemen",
-  "title": "God Rest Ye Merry Gentlemen (2020) - Starlifter and Roots in Blue - United States Air Force Band of Mid-America.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:God_Rest_Ye_Merry_Gentlemen_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3",
-  "license": "Public domain",
-  "dur": "252"
- },
- {
-  "id": "i-saw-three-ships",
-  "title": "I Saw Three Ships - O Come All Ye Faithful - Singing Sergeants - United States Air Force Band.mp3",
-  "page": "https://commons.wikimedia.org/wiki/File:I_Saw_Three_Ships_-_O_Come_All_Ye_Faithful_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3",
-  "license": "Public domain",
-  "dur": "193"
+  "id": "kiddies-dance-1921",
+  "title": "Kiddies' Dance (Christmas Morning) — Emerson Concert Band (1921)",
+  "page": "https://archive.org/details/78_kiddies-dance-christmas-morning_emerson-concert-band-walter-rogers_gbia0464624b",
+  "license": "Public domain (US, 1921년 음반)",
+  "dur": "211"
  },
  {
   "id": "celebration-of-carols",
@@ -327,40 +166,5 @@
   "page": "https://commons.wikimedia.org/wiki/File:Celebration_of_Carols_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3",
   "license": "Public domain",
   "dur": "234"
- },
- {
-  "id": "trg-christmas-town",
-  "title": "TRG Banks - 14 - Christmas Town.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:TRG_Banks_-_14_-_Christmas_Town.ogg",
-  "license": "CC0",
-  "dur": "206"
- },
- {
-  "id": "trg-christmas-eve",
-  "title": "TRG Banks - 01 - Christmas Eve.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:TRG_Banks_-_01_-_Christmas_Eve.ogg",
-  "license": "CC0",
-  "dur": "120"
- },
- {
-  "id": "trg-christmas-day",
-  "title": "TRG Banks - 07 - Christmas Day.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:TRG_Banks_-_07_-_Christmas_Day.ogg",
-  "license": "CC0",
-  "dur": "198"
- },
- {
-  "id": "trg-christmas-adventure",
-  "title": "TRG Banks - 09 - A Christmas adventure Part 2.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:TRG_Banks_-_09_-_A_Christmas_adventure_Part_2.ogg",
-  "license": "CC0",
-  "dur": "160"
- },
- {
-  "id": "o-come-all-ye-faithful-mm",
-  "title": "Mystery Mammal - 05 - O Come All Ye Faithful.ogg",
-  "page": "https://commons.wikimedia.org/wiki/File:Mystery_Mammal_-_05_-_O_Come_All_Ye_Faithful.ogg",
-  "license": "CC0",
-  "dur": "226"
  }
 ]
