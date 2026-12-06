@@ -183,7 +183,7 @@ summary{cursor:pointer}
     <div class="styles" id="styles"></div>
     <div class="seg ori" style="margin-top:10px"></div>
     <h2>배경 음악</h2>
-    <div class="seg" id="cats"></div>
+    <div class="seg" id="cats" style="grid-template-columns:repeat(3,1fr)"></div>
     <div class="now">
       <p class="now-title" id="nowT">재생을 누르면 시작해요</p>
       <p class="now-sub" id="nowS"></p>
@@ -241,7 +241,7 @@ fitStage();addEventListener('resize',fitStage);
 $('again').onclick=()=>$('stage').contentWindow.postMessage({cmd:'restart'},'*');
 
 /* ---------- 배경 음악: 분위기 세 가지 목록(편집 가능) + 내 음악(이 브라우저에 보관) ---------- */
-const CATS=[['calm','잔잔'],['fun','신남']],ORD={seq:'순서대로',rand:'섞어 듣기'},REP={all:'전체 반복',one:'한 곡 반복',none:'반복 없음'};
+const CATS=[['calm','잔잔'],['fun','신남'],['box','오르골']],ORD={seq:'순서대로',rand:'섞어 듣기'},REP={all:'전체 반복',one:'한 곡 반복',none:'반복 없음'};
 let LIB={},DEFS={},lists={},mine=store.get('mine',{}),cat=store.get('cat','calm'),cur=store.get('cur',''),editing=false,order=store.get('order','seq'),rep=store.get('rep','all'),seen=new Set();
 const player=new Audio();player.preload='none';
 const fmt=s=>s?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'내 음악';
@@ -294,7 +294,7 @@ addEventListener('drop',e=>{e.preventDefault();$('add').classList.remove('over')
 CATS.forEach(([id,name])=>{const b=document.createElement('button');b.dataset.id=id;b.textContent=name;b.onclick=()=>{store.set('cat',cat=id);seen.clear();draw()};$('cats').append(b)});
 const ready=fetch('audio/music.json',{cache:'no-cache'}).then(r=>r.json()).then(all=>{for(const[id]of CATS)DEFS[id]=[];for(const t of all){LIB[t.id]=t;(DEFS[t.cat]||[]).push(t.id)}
   for(const id in mine)LIB[id]={title:mine[id],user:1};let pl=store.get('pl',{});
-  if(store.get('plv',1)<3){const np={};for(const c in pl)for(const x of pl[c])if(mine[x]){const k=c==='fun'?'fun':'calm';(np[k]=np[k]||[...DEFS[k]]).push(x)}pl=np;store.set('plv',3);store.set('pl',pl)}   // 곡 목록이 바뀔 때마다(지금 3판) 기본곡은 새로, 내 음악만 옮긴다
+  if(store.get('plv',1)<4){const np={};for(const c in pl)for(const x of pl[c])if(mine[x]){const k=DEFS[c]?c:'calm';(np[k]=np[k]||[...DEFS[k]]).push(x)}pl=np;store.set('plv',4);store.set('pl',pl)}   // 곡 목록이 바뀔 때마다(지금 4판) 기본곡은 새로, 내 음악만 옮긴다
   for(const[id]of CATS)lists[id]=pl[id]?pl[id].filter(x=>LIB[x]):[...DEFS[id]];if(!lists[cat])cat='calm';draw()}).catch(()=>note('음악 목록을 불러오지 못했어요'));
 
 /* ---------- 효과음: 녹음 3개(장작불·작은 종·썰매 방울) + 코드로 합성 2개(눈바람·종소리) ---------- */
@@ -323,7 +323,7 @@ function applySfx(){const on=sfxOn();for(const b of $('sfx').querySelectorAll('b
 SFX.forEach(([id,name,sub])=>{const row=document.createElement('div'),b=document.createElement('button'),r=document.createElement('input');b.dataset.id=id;
   Object.assign(r,{type:'range',min:0,max:1,step:.01,value:store.get('sv-'+id,.7),oninput:()=>{fill(r);Sfx.level(id,+r.value)}});r.setAttribute('aria-label',name+' 음량');b.innerHTML=`${name}<small>${sub}</small>`;
   b.onclick=()=>{const on=new Set(sfxOn());on.has(id)?on.delete(id):on.add(id);store.set('sfx-'+mode,[...on]);Sfx.init();Sfx.resume();applySfx()};row.append(b,r);fill(r);$('sfx').append(row)});
-fetch('audio/sources.json').then(r=>r.json()).then(list=>{$('credits').innerHTML='<p>퍼블릭 도메인·CC0·CC BY 음원입니다(위키미디어 공용, ccMixter, incompetech, 인터넷 아카이브). CC BY 곡은 아래에 곡명·연주자·라이선스를 밝힙니다. 눈바람과 종소리는 코드로 합성했어요.</p><ul>'+list.map(s=>`<li><a href="${s.page}" target="_blank" rel="noopener"></a> (${s.license})</li>`).join('')+'</ul>';
+fetch('audio/sources.json').then(r=>r.json()).then(list=>{$('credits').innerHTML='<p>퍼블릭 도메인·CC0·CC BY 음원입니다(위키미디어 공용, ccMixter, incompetech). CC BY 곡은 아래에 곡명·연주자·라이선스를 밝힙니다. 눈바람과 종소리는 코드로 합성했어요.</p><ul>'+list.map(s=>`<li><a href="${s.page}" target="_blank" rel="noopener"></a> (${s.license})</li>`).join('')+'</ul>';
   [...$('credits').querySelectorAll('a')].forEach((a,i)=>a.textContent=list[i].title.replace(/\.[a-z0-9]+$/,''))}).catch(()=>{});
 
 /* ---------- 시작, 조절판, 전체화면, 자동 숨김 ---------- */
