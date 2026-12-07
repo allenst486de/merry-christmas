@@ -347,7 +347,7 @@ player.onplay=player.onpause=()=>ytOn||setPlay(player.paused);
 const startMusic=()=>ready.then(()=>playId((lists[cat]||[]).includes(cur)?cur:(lists[cat]||[])[0]));
 $('play').onclick=()=>ytOn?(yt.getPlayerState()===1?yt.pauseVideo():yt.playVideo()):player.src?(player.paused?player.play():player.pause()):startMusic();
 $('prev').onclick=()=>ytOn?yt.previousVideo():step(-1);$('next').onclick=()=>ytOn?yt.nextVideo():step(1);
-$('yturl').value=store.get('yt','');$('ytgo').onclick=()=>ytPlay($('yturl').value);$('yturl').onkeydown=e=>e.key==='Enter'&&$('ytgo').click();
+$('yturl').value=store.get('yt','');$('ytgo').onclick=()=>ytPlay($('yturl').value);$('yturl').onkeydown=e=>{if(e.key==='Enter')$('ytgo').click()};   // 값을 돌려주면 안 된다: false가 돌아가면 브라우저가 그 키 입력을 막는다
 $('order').onclick=()=>{store.set('order',order=order==='seq'?'rand':'seq');seen.clear();draw()};
 $('rep').onclick=()=>{const k=Object.keys(REP);store.set('rep',rep=k[(k.indexOf(rep)+1)%3]);draw()};
 $('edit').onclick=()=>{editing=!editing;draw()};
