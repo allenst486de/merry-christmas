@@ -140,27 +140,6 @@
   "dur": "135"
  },
  {
-  "id": "bartmann-tannenbaum",
-  "title": "O Tannenbaum by John Bartmann (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:John_Bartmann_-_Oh_Tannenbaum.ogg",
-  "license": "CC BY 4.0",
-  "dur": "122"
- },
- {
-  "id": "bartmann-auld-lang-syne",
-  "title": "Auld Lang Syne by John Bartmann (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:John_Bartmann_-_Auld_Lang_Syne.ogg",
-  "license": "CC BY 4.0",
-  "dur": "142"
- },
- {
-  "id": "macleod-angels",
-  "title": "Angels We Have Heard on High by Kevin MacLeod (incompetech)",
-  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100329",
-  "license": "CC BY 4.0",
-  "dur": "144"
- },
- {
   "id": "waltz-of-the-flowers",
   "title": "Waltz of the Flowers (Tchaikovsky) by Tchaikovsky (Wikimedia Commons)",
   "page": "https://commons.wikimedia.org/wiki/File:Pyotr_Ilyich_Tchaikovsky_Valzer_dei_fiori.ogg",
@@ -168,46 +147,11 @@
   "dur": "384"
  },
  {
-  "id": "adeste-instrumental",
-  "title": "Adeste Fideles (instrumental) by CambridgeBayWeather (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Adeste_Fideles_-_instrumental.oga",
-  "license": "CC BY-SA 3.0",
-  "dur": "124"
- },
- {
   "id": "russian-dance",
   "title": "Russian Dance (Nutcracker) by Philip Milman (Wikimedia Commons)",
   "page": "https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Nutcracker_Suite_-_Russian_Dance_-_Philip_Milman_-_Lud_and_Schlatts_Musical_Emporium.wav",
   "license": "CC BY 3.0",
   "dur": "145"
- },
- {
-  "id": "macleod-jingle-bells-calm",
-  "title": "Jingle Bells (Celesta) by Kevin MacLeod (incompetech)",
-  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100188",
-  "license": "CC BY 4.0",
-  "dur": "138"
- },
- {
-  "id": "hoexter-glockenspiel",
-  "title": "Süßer die Glocken nie klingen (Glockenspiel) by Höxter Glockenspiel (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:H%C3%B6xter_Glockenspiel_S%C3%BC%C3%9Fer_die_Glocken.ogg",
-  "license": "CC BY-SA 4.0",
-  "dur": "160"
- },
- {
-  "id": "macleod-deck-a",
-  "title": "Deck the Halls (Piano) by Kevin MacLeod (incompetech)",
-  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100263",
-  "license": "CC BY 4.0",
-  "dur": "244"
- },
- {
-  "id": "macleod-midnight-clear",
-  "title": "It Came Upon a Midnight Clear by Kevin MacLeod (incompetech)",
-  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100191",
-  "license": "CC BY 4.0",
-  "dur": "263"
  },
  {
   "id": "macleod-sheep",
@@ -224,81 +168,11 @@
   "dur": "211"
  },
  {
-  "id": "buckley-jul",
-  "title": "Jul by Scott Buckley (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Scott_Buckley_-_Jul.oga",
-  "license": "CC BY 4.0",
-  "dur": "206"
- },
- {
-  "id": "audionautix-manger",
-  "title": "Away in a Manger by Jason Shaw (Audionautix) (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Audionautix-com-ccby-awayinamanger.mp3",
-  "license": "CC BY 3.0",
-  "dur": "186"
- },
- {
-  "id": "keller-fantasia",
-  "title": "Christmas Fantasia (Keller) by Bernd Krueger (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Keller_Christmas_Fantasia.ogg",
-  "license": "CC BY-SA 2.0 de",
-  "dur": "402"
- },
- {
-  "id": "jesu-joy",
-  "title": "Jesu, Joy of Man's Desiring (Bach) by Johann Sebastian Bach (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Jesu,_Joy_of_Man%27s_Desiring2.ogg",
-  "license": "CC BY 2.0",
-  "dur": "191"
- },
- {
-  "id": "messiah-pifa",
-  "title": "Pifa – Pastoral Symphony (Handel, Messiah) by Composer: Georg Friedrich Händel Orchest (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Handel_-_messiah_-_13_pifa.ogg",
-  "license": "CC BY-SA 2.0",
-  "dur": "149"
- },
- {
   "id": "macleod-nouvelle-noel",
   "title": "Nouvelle Noel by Kevin MacLeod (incompetech)",
   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700072",
   "license": "CC BY 4.0",
   "dur": "189"
- },
- {
-  "id": "macleod-christmas-tree",
-  "title": "O Christmas Tree by Kevin MacLeod (incompetech)",
-  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100366",
-  "license": "CC BY 4.0",
-  "dur": "98"
- },
- {
-  "id": "sauniks-carol-bells",
-  "title": "Carol of the Bells (Sauniks) by Sauniks (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Sauniks_-_Carol_Of_The_Bells.ogg",
-  "license": "CC BY 3.0",
-  "dur": "230"
- },
- {
-  "id": "audionautix-three-ships",
-  "title": "I Saw Three Ships by Jason Shaw (Audionautix) (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Audionautix-com-ccby-isawthreeships.mp3",
-  "license": "CC BY 3.0",
-  "dur": "110"
- },
- {
-  "id": "ende-2-days",
-  "title": "2 Days Left Until Christmas by Sascha Ende (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:2_days_left_until_Christmas_by_Sascha_Ende.mp3",
-  "license": "CC BY 4.0",
-  "dur": "124"
- },
- {
-  "id": "doctor-turtle-christmas",
-  "title": "Let's Just Get Through Christmas by Doctor Turtle (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Doctor_Turtle_-_04_-_Lets_Just_Get_Through_Christmas.ogg",
-  "license": "CC BY 4.0",
-  "dur": "272"
  },
  {
   "id": "winnie-happy-christmas",
@@ -308,13 +182,6 @@
   "dur": "183"
  },
  {
-  "id": "admiralbob-o-holy-night",
-  "title": "O Holy Night (Band) by admiralbob77 (ccMixter)",
-  "page": "https://ccmixter.org/files/admiralbob77/34563",
-  "license": "CC BY 3.0",
-  "dur": "251"
- },
- {
   "id": "nakarada-christmas-2",
   "title": "Christmas Theme 2 by Alexander Nakarada (Wikimedia Commons)",
   "page": "https://commons.wikimedia.org/wiki/File:Alexander_Nakarada_-_Christmas_Theme_2_(cc-by)_(filmmusic).mp3",
@@ -322,95 +189,11 @@
   "dur": "100"
  },
  {
-  "id": "tobefree-sleighride",
-  "title": "Sleighride by Tobias ToBeFree (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Sleighride-tobefree.ogg",
-  "license": "CC BY-SA 4.0",
-  "dur": "177"
- },
- {
-  "id": "christmas-music-2004",
-  "title": "Christmas Music by Jimblodget (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Christmas_music2004.ogg",
-  "license": "CC BY-SA 3.0",
-  "dur": "475"
- },
- {
-  "id": "turtle-molehill",
-  "title": "Go Tell It on the Molehill by Doctor Turtle (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Doctor_Turtle_-_03_-_Go_Tell_It_On_The_Molehill.ogg",
-  "license": "CC BY 4.0",
-  "dur": "391"
- },
- {
-  "id": "jlbrock-winter-walk",
-  "title": "Winter Walk by jlbrock44 (ccMixter)",
-  "page": "https://ccmixter.org/files/jlbrock44/35050",
-  "license": "CC BY 3.0",
-  "dur": "309"
- },
- {
-  "id": "macleod-sugar-plum-celesta",
-  "title": "Dance of the Sugar Plum Fairy (Celesta) by Kevin MacLeod (incompetech)",
-  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100270",
-  "license": "CC BY 4.0",
-  "dur": "103"
- },
- {
-  "id": "macleod-music-box-theme",
-  "title": "Music Box Theme by Kevin MacLeod (incompetech)",
-  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100417",
-  "license": "CC BY 4.0",
-  "dur": "127"
- },
- {
   "id": "macleod-melodie-victoria",
   "title": "Melodie Victoria by Kevin MacLeod (incompetech)",
   "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100819",
   "license": "CC BY 4.0",
   "dur": "239"
- },
- {
-  "id": "macleod-we-wish",
-  "title": "We Wish You a Merry Christmas (Celesta) by Kevin MacLeod (incompetech)",
-  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100369",
-  "license": "CC BY 4.0",
-  "dur": "130"
- },
- {
-  "id": "macleod-enchanted-valley",
-  "title": "Enchanted Valley by Kevin MacLeod (incompetech)",
-  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200093",
-  "license": "CC BY 4.0",
-  "dur": "188"
- },
- {
-  "id": "hoexter-vom-himmel",
-  "title": "Vom Himmel hoch (Glockenspiel) by Höxter Glockenspiel (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:H%C3%B6xter_Glockenspiel_Vom_Himmel_hoch.ogg",
-  "license": "CC BY-SA 4.0",
-  "dur": "153"
- },
- {
-  "id": "hoexter-kalt",
-  "title": "Oh wie ist es kalt (Glockenspiel) by Höxter Glockenspiel (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:H%C3%B6xter_Glockenspiel_Oh_wie_ist_es_kalt.ogg",
-  "license": "CC BY-SA 4.0",
-  "dur": "149"
- },
- {
-  "id": "bartmann-aetherbells",
-  "title": "Aetherbells by John Bartmann (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:John_Bartmann_-_aetherbells-master.ogg",
-  "license": "CC0",
-  "dur": "244"
- },
- {
-  "id": "pixelmaniac-christmas",
-  "title": "Christmas Theme by Pixelmaniac (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:Christmas_theme.ogg",
-  "license": "CC BY-SA 4.0",
-  "dur": "96"
  },
  {
   "id": "peritune-gentle-theme",
@@ -427,17 +210,24 @@
   "dur": "201"
  },
  {
-  "id": "hoexter-schneegebirge",
-  "title": "Und in dem Schneegebirge (Glockenspiel) by Höxter Glockenspiel (Wikimedia Commons)",
-  "page": "https://commons.wikimedia.org/wiki/File:H%C3%B6xter_Glockenspiel_Und_in_dem_Schneegebirge.ogg",
-  "license": "CC BY-SA 4.0",
-  "dur": "103"
+  "id": "the-first-noel",
+  "title": "The First Noel (2020) - Starlifter and Roots in Blue - United States Air Force Band of Mid-America.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:The_First_Noel_(2020)_-_Starlifter_and_Roots_in_Blue_-_United_States_Air_Force_Band_of_Mid-America.mp3",
+  "license": "Public domain",
+  "dur": "217"
  },
  {
-  "id": "macleod-snow-queen",
-  "title": "The Snow Queen by Kevin MacLeod (incompetech)",
-  "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100872",
+  "id": "peritune-music-box-gentle1",
+  "title": "Music-box Gentle by PeriTune (PeriTune)",
+  "page": "https://peritune.com/blog/2016/03/03/music-box",
   "license": "CC BY 4.0",
-  "dur": "220"
+  "dur": "151"
+ },
+ {
+  "id": "polyphon-donauwalze",
+  "title": "Polyphon Donauwalze (Wikimedia Commons)",
+  "page": "https://commons.wikimedia.org/wiki/File:Polyphon_Donauwalze.ogg",
+  "license": "Public domain",
+  "dur": "116"
  }
 ]
