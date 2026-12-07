@@ -21,6 +21,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {run,cue} from './rt.js';
 import {mulberry,sm} from './parts.js';
+import {tellTv,screenMesh} from './tv.js';
 
 const TAU=Math.PI*2,STEP=12,BUILD=16,LOOP=24,V3=THREE.Vector3,rnd=mulberry(77);
 const cl=x=>Math.min(1,Math.max(0,x));
@@ -207,6 +208,13 @@ const fin=new FullScreenQuad(new THREE.ShaderMaterial({uniforms:{tC:{value:null}
    0.3초 나무 기둥 → 1~6초 점토 덩어리가 한 단씩 떨어져 눌림 → 6초~ 구슬 줄·장식·선물 → 8.9초 별 → 9.2초 산타 썰매(바닥을 통통 뛰어감) → 12.3초~ 글자
    완성(16초) 뒤: 눈·별·글자 흔들림·카메라가 24초 주기로 되풀이되고, 산타는 24초마다 트리 위를 날아 지나간다 */
 const M4=new THREE.Matrix4(),Q0=new THREE.Quaternion(),S3=new V3(),P3=new V3();
+/* ---------- 점토 TV (가로 화면에서만): 책상 뒤쪽에 세워 둔다. 화면 자리는 tellTv가 바깥 틀에 알린다 ---------- */
+const TVW=1.5,tv=new THREE.Group();{const h=TVW*9/16;
+  add(new RoundedBoxGeometry(TVW+.5,h+.5,.5,6,.22),clayMat(0xd9483a),tv).position.z=-.27;
+  add(new RoundedBoxGeometry(TVW+.16,h+.16,.1,4,.05),clayMat(0xf4ead6),tv).position.z=-.04;
+  for(const sx of[-1,1]){blob(tv,.14,1,.8,1,0x3aa860,sx*.62,-h/2-.3,-.25);stick(tv,.03,.6,0x4a4038,sx*.22,h/2+.5,-.3,0,-sx*.45);blob(tv,.085,1,1,1,0xf2c230,sx*.36,h/2+.78,-.3)}
+  tv.add(screenMesh(TVW)).children.at(-1).position.z=.012;tv.scale.setScalar(.85);tv.position.set(3.15,(h/2+.42)*.85,-1.9);tv.rotation.y=-.2;scene.add(tv)}
+
 function render(tReal){
   const fi=Math.floor(tReal*STEP+1e-6);if(fi===last&&!dirty)return;last=fi;dirty=false;   // 스톱모션: 같은 장이면 다시 그리지 않는다
   const t=fi/STEP,NB=BUILD*STEP,fj=fi<NB?fi:NB+(fi-NB)%(LOOP*STEP),Lp=Math.max(0,t-BUILD);
@@ -226,12 +234,12 @@ function render(tReal){
     m.position.set(land?2.1+u.x*s:u.x,.03+.35*(1-cl(a/.3)),land?u.zl:u.zp);m.rotation.z=u.rz+.05*Math.sin(t*TAU/3+u.ph)}
   for(const m of flakes){const u=m.userData,p=(t*u.sp+u.ph)%1,y=3.6-p*3.7;m.visible=t>8-u.ph*1.5&&y>.05;m.position.set(CX+u.x*(land?6.2:2.8)+.08*Math.sin(t*TAU/4+u.sw),y,u.z)}
   // 카메라: 만드는 동안 천천히 다가가고, 완성 뒤에는 좌우로 아주 느리게 오간다(시작·끝 속도가 0이라 이음매가 없다)
-  const e=sm(0,BUILD,t),sw=.5-.5*Math.cos(Lp*TAU/LOOP);camera.position.set(CX+.5-.7*e+.4*sw,CY+.21*D,D*(1-(land?.04:.105)*e));camera.lookAt(CX,CY,.35);
+  const e=sm(0,BUILD,t),sw=.5-.5*Math.cos(Lp*TAU/LOOP);camera.position.set(CX+.5-.7*e+.4*sw,CY+.21*D,D*(1-(land?.04:.105)*e));camera.lookAt(CX,CY,.35);tellTv(tv,TVW,camera);
   const U=fin.material.uniforms;U.uT.value=fj;U.uFocus.value=camera.position.distanceTo(P3.set(land?.6:0,1,.4))-.2;
   renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);fin.render(renderer)}
 
 // 가로: 트리를 왼쪽 가운데에 크게, 글자는 오른쪽 매트 위, 왼쪽에는 눈사람과 선물. 세로: 원본 구도(트리 앞에 글자 세 줄)
-function resize(w,h,pr){W=w;H=h;land=W>H;dirty=true;const RS=pr<1.5?pr*1.5:pr,rw=Math.round(W*RS),rh=Math.round(H*RS),tf=Math.tan(15*Math.PI/180),U=fin.material.uniforms;
+function resize(w,h,pr){W=w;H=h;land=W>H;dirty=true;tv.visible=land;const RS=pr<1.5?pr*1.5:pr,rw=Math.round(W*RS),rh=Math.round(H*RS),tf=Math.tan(15*Math.PI/180),U=fin.material.uniforms;
   renderer.setSize(Math.round(W*pr),Math.round(H*pr),false);if(rt){rt.depthTexture.dispose();rt.dispose()}
   rt=new THREE.WebGLRenderTarget(rw,rh,{type:THREE.HalfFloatType});rt.depthTexture=new THREE.DepthTexture(rw,rh);
   U.tC.value=rt.texture;U.tD.value=rt.depthTexture;U.uPx.value.set(1/rw,1/rh);U.uK.value=rh/3840;U.uMin.value=.5*RS/pr;

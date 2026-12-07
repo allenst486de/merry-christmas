@@ -24,6 +24,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {run,cue} from './rt.js';
 import {mulberry,sm,scriptText,santaSprite} from './parts.js';
+import {tellTv,screenMesh} from './tv.js';
 
 let W=1080,H=1920,SS=2,land=false;const TAU=Math.PI*2,FOV=36,rnd=mulberry(1224);
 const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
@@ -330,6 +331,11 @@ composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null},uT:U.t},vertexS
     void main(){vec2 c=vUv-.5;float r2=dot(c,c);vec2 o=c*r2*.008;vec3 col=vec3(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b);
       col*=mix(1.,.5,smoothstep(.1,.62,r2));col+=(h(floor(gl_FragCoord.xy/2.))-.5)*.035;gl_FragColor=vec4(col,1.);}`}));
 
+/* ---------- 벽걸이 화면: 가는 나무 틀 + 검은 화면. 화면 네 귀퉁이가 어디 보이는지 바깥 틀(index.html)에 알려, 영상·곡 정보를 그 자리에 겹치게 한다 ---------- */
+const TVX=2.63,TVY=1.66,TVW=1.5,TVH=TVW*9/16,TVB=.05,tv=screenMesh(TVW);tv.position.set(TVX,TVY,.02);scene.add(tv);
+const tvFrame=[boxes([[TVW+TVB*2,TVB,.05,TVX,TVY+TVH/2+TVB/2,.025],[TVW+TVB*2,TVB,.05,TVX,TVY-TVH/2-TVB/2,.025],[TVB,TVH,.05,TVX-TVW/2-TVB/2,TVY,.025],[TVB,TVH,.05,TVX+TVW/2+TVB/2,TVY,.025]],std({color:0x7a4a26,roughness:.45,envMapIntensity:.9})),
+  boxes([[TVW+.012,.006,.052,TVX,TVY+TVH/2+.003,.025],[TVW+.012,.006,.052,TVX,TVY-TVH/2-.003,.025],[.006,TVH,.052,TVX-TVW/2-.003,TVY,.025],[.006,TVH,.052,TVX+TVW/2+.003,TVY,.025]],brass)];
+
 /* ---------- 문구 ---------- */
 const OC=document.getElementById('o'),drawText=scriptText(OC,9.5);
 
@@ -342,12 +348,13 @@ function render(t){
   socks.forEach(s=>s.rotation.z=.025*Math.sin(t*.9+s.userData.ph));
   if(land){const a=-.1+.16*e+.035*sway,d=6.9-.6*e;camera.position.set(Math.sin(a)*d,1.45+.06*e,Math.cos(a)*d);camera.lookAt(0,1.52,0)}
   else{const a=-.06+.1*e+.02*sway,d=10.5-.7*e;camera.position.set(-.3+Math.sin(a)*d,1.7,Math.cos(a)*d);camera.lookAt(-.3,1.72,0)}
+  tellTv(tv,TVW,camera);
   drawWindow(t);
-  if(land)drawText(t,W*.3*SS,W*.83*SS,H*.36*SS);else drawText(t,W*.84*SS,W*.5*SS,H*.13*SS);
+  if(land)drawText(t,W*.3*SS,W*.83*SS,H*.27*SS);else drawText(t,W*.84*SS,W*.5*SS,H*.13*SS);
   composer.render()}
 function resize(w,h,pr){W=w;H=h;SS=pr;land=W>H;renderer.setSize(W*SS,H*SS,false);composer.setSize(W*SS,H*SS);OC.width=W*SS;OC.height=H*SS;OC.style.width=W+'px';OC.style.height=H+'px';
   U.scale.value=H*SS/(2*Math.tan(FOV/2*Math.PI/180));camera.aspect=W/H;if(land)camera.setViewOffset(W,H,W*.045,0,W,H);else camera.clearViewOffset();camera.updateProjectionMatrix();
-  win.position.x=land?-2.3:-1.66;win.scale.x=land?1:.66;gifts.position.set(land?2.25:-1.5,0,land?.8:1.0);rack.visible=land;rack.position.set(-1.8,0,.5)}
+  win.position.x=land?-2.3:-1.66;win.scale.x=land?1:.66;gifts.position.set(land?2.25:-1.5,0,land?.8:1.0);rack.visible=land;tv.visible=land;for(const m of tvFrame)m.visible=land;rack.position.set(-1.8,0,.5)}
 run({build:16,loop:24,render,resize});
 </script>
 </body>
