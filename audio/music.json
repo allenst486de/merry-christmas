@@ -77,18 +77,74 @@
   "by": "Singing Sergeants · 미 공군 군악대"
  },
  {
+  "id": "macleod-deck-a",
+  "title": "Deck the Halls (Piano)",
+  "cat": "calm",
+  "dur": 244,
+  "by": "Kevin MacLeod"
+ },
+ {
+  "id": "macleod-midnight-clear",
+  "title": "It Came Upon a Midnight Clear",
+  "cat": "calm",
+  "dur": 263,
+  "by": "Kevin MacLeod"
+ },
+ {
+  "id": "macleod-sheep",
+  "title": "Sheep May Safely Graze (Bach)",
+  "cat": "calm",
+  "dur": 235,
+  "by": "Kevin MacLeod"
+ },
+ {
+  "id": "bartmann-joy",
+  "title": "Joy to the World",
+  "cat": "calm",
+  "dur": 211,
+  "by": "John Bartmann"
+ },
+ {
+  "id": "buckley-jul",
+  "title": "Jul",
+  "cat": "calm",
+  "dur": 206,
+  "by": "Scott Buckley"
+ },
+ {
+  "id": "audionautix-manger",
+  "title": "Away in a Manger",
+  "cat": "calm",
+  "dur": 186,
+  "by": "Jason Shaw (Audionautix)"
+ },
+ {
+  "id": "keller-fantasia",
+  "title": "Christmas Fantasia (Keller)",
+  "cat": "calm",
+  "dur": 402,
+  "by": "Bernd Krueger"
+ },
+ {
+  "id": "jesu-joy",
+  "title": "Jesu, Joy of Man's Desiring (Bach)",
+  "cat": "calm",
+  "dur": 191,
+  "by": "Johann Sebastian Bach"
+ },
+ {
+  "id": "messiah-pifa",
+  "title": "Pifa – Pastoral Symphony (Handel, Messiah)",
+  "cat": "calm",
+  "dur": 149,
+  "by": "Composer: Georg Friedrich Händel Orchest"
+ },
+ {
   "id": "carol-of-the-bells",
   "title": "Carol of the Bells",
   "cat": "fun",
   "dur": 162,
   "by": "Concert Band · 미 공군 군악대"
- },
- {
-  "id": "macleod-jingle-bells",
-  "title": "Jingle Bells (Happy)",
-  "cat": "fun",
-  "dur": 138,
-  "by": "Kevin MacLeod"
  },
  {
   "id": "jingle-cowbells",
@@ -112,13 +168,6 @@
   "by": "Kevin MacLeod"
  },
  {
-  "id": "etincelles",
-  "title": "Étincelles (Waldteufel)",
-  "cat": "fun",
-  "dur": 389,
-  "by": "Waldteufel"
- },
- {
   "id": "joy-to-the-world",
   "title": "Joy to the World",
   "cat": "fun",
@@ -133,18 +182,102 @@
   "by": "Kevin MacLeod"
  },
  {
-  "id": "bach-jauchzet",
-  "title": "Jauchzet, frohlocket (Bach)",
-  "cat": "fun",
-  "dur": 496,
-  "by": "St Matthew's Choir, Phiroz Dalal"
- },
- {
   "id": "celebration-of-carols",
   "title": "Celebration of Carols",
   "cat": "fun",
   "dur": 231,
   "by": "Concert Band · 미 공군 군악대"
+ },
+ {
+  "id": "macleod-nouvelle-noel",
+  "title": "Nouvelle Noel",
+  "cat": "fun",
+  "dur": 189,
+  "by": "Kevin MacLeod"
+ },
+ {
+  "id": "macleod-christmas-tree",
+  "title": "O Christmas Tree",
+  "cat": "fun",
+  "dur": 98,
+  "by": "Kevin MacLeod"
+ },
+ {
+  "id": "sauniks-carol-bells",
+  "title": "Carol of the Bells (Sauniks)",
+  "cat": "fun",
+  "dur": 230,
+  "by": "Sauniks"
+ },
+ {
+  "id": "audionautix-three-ships",
+  "title": "I Saw Three Ships",
+  "cat": "fun",
+  "dur": 110,
+  "by": "Jason Shaw (Audionautix)"
+ },
+ {
+  "id": "ende-2-days",
+  "title": "2 Days Left Until Christmas",
+  "cat": "fun",
+  "dur": 124,
+  "by": "Sascha Ende"
+ },
+ {
+  "id": "doctor-turtle-christmas",
+  "title": "Let's Just Get Through Christmas",
+  "cat": "fun",
+  "dur": 272,
+  "by": "Doctor Turtle"
+ },
+ {
+  "id": "winnie-happy-christmas",
+  "title": "Happy Christmas",
+  "cat": "fun",
+  "dur": 183,
+  "by": "WinnieTheMoog"
+ },
+ {
+  "id": "admiralbob-o-holy-night",
+  "title": "O Holy Night (Band)",
+  "cat": "fun",
+  "dur": 251,
+  "by": "admiralbob77"
+ },
+ {
+  "id": "nakarada-christmas-2",
+  "title": "Christmas Theme 2",
+  "cat": "fun",
+  "dur": 100,
+  "by": "Alexander Nakarada"
+ },
+ {
+  "id": "tobefree-sleighride",
+  "title": "Sleighride",
+  "cat": "fun",
+  "dur": 177,
+  "by": "Tobias ToBeFree"
+ },
+ {
+  "id": "christmas-music-2004",
+  "title": "Christmas Music",
+  "cat": "fun",
+  "dur": 475,
+  "by": "Jimblodget"
+ },
+ {
+  "id": "turtle-molehill",
+  "title": "Go Tell It on the Molehill",
+  "cat": "fun",
+  "dur": 391,
+  "by": "Doctor Turtle"
+ },
+ {
+  "id": "jlbrock-winter-walk",
+  "title": "Winter Walk",
+  "cat": "fun",
+  "dur": 309,
+  "by": "jlbrock44"
  },
  {
   "id": "music-box-robotham",
@@ -194,5 +327,96 @@
   "cat": "box",
   "dur": 123,
   "by": "PeriTune"
+ },
+ {
+  "id": "macleod-sugar-plum-celesta",
+  "title": "Dance of the Sugar Plum Fairy (Celesta)",
+  "cat": "box",
+  "dur": 103,
+  "by": "Kevin MacLeod"
+ },
+ {
+  "id": "macleod-music-box-theme",
+  "title": "Music Box Theme",
+  "cat": "box",
+  "dur": 127,
+  "by": "Kevin MacLeod"
+ },
+ {
+  "id": "macleod-melodie-victoria",
+  "title": "Melodie Victoria",
+  "cat": "box",
+  "dur": 239,
+  "by": "Kevin MacLeod"
+ },
+ {
+  "id": "macleod-we-wish",
+  "title": "We Wish You a Merry Christmas (Celesta)",
+  "cat": "box",
+  "dur": 130,
+  "by": "Kevin MacLeod"
+ },
+ {
+  "id": "macleod-enchanted-valley",
+  "title": "Enchanted Valley",
+  "cat": "box",
+  "dur": 188,
+  "by": "Kevin MacLeod"
+ },
+ {
+  "id": "hoexter-vom-himmel",
+  "title": "Vom Himmel hoch (Glockenspiel)",
+  "cat": "box",
+  "dur": 153,
+  "by": "Höxter Glockenspiel"
+ },
+ {
+  "id": "hoexter-kalt",
+  "title": "Oh wie ist es kalt (Glockenspiel)",
+  "cat": "box",
+  "dur": 149,
+  "by": "Höxter Glockenspiel"
+ },
+ {
+  "id": "bartmann-aetherbells",
+  "title": "Aetherbells",
+  "cat": "box",
+  "dur": 244,
+  "by": "John Bartmann"
+ },
+ {
+  "id": "pixelmaniac-christmas",
+  "title": "Christmas Theme",
+  "cat": "box",
+  "dur": 96,
+  "by": "Pixelmaniac"
+ },
+ {
+  "id": "peritune-gentle-theme",
+  "title": "Gentle Theme (Music Box)",
+  "cat": "box",
+  "dur": 133,
+  "by": "PeriTune"
+ },
+ {
+  "id": "peritune-gentle-theme2",
+  "title": "Gentle Theme 2 (Music Box)",
+  "cat": "box",
+  "dur": 201,
+  "by": "PeriTune"
+ },
+ {
+  "id": "hoexter-schneegebirge",
+  "title": "Und in dem Schneegebirge (Glockenspiel)",
+  "cat": "box",
+  "dur": 103,
+  "by": "Höxter Glockenspiel"
+ },
+ {
+  "id": "macleod-snow-queen",
+  "title": "The Snow Queen",
+  "cat": "box",
+  "dur": 220,
+  "by": "Kevin MacLeod"
  }
 ]
