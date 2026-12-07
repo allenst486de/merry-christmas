@@ -338,7 +338,8 @@ function render(t){
     camera.updateMatrixWorld();const hit=(x,y,o)=>{o.set(x/W*2-1,1-y/H*2,.5).unproject(camera).sub(camera.position);return o.multiplyScalar(-camera.position.z/o.z).add(camera.position)};
     hit(ax,ay,hang.position);hit(ax+bw*.29,ay,TV3);hang.scale.setScalar(TV3.distanceTo(hang.position)/(TVW/2+.045));hang.position.y+=.22*(1-a);
     // 글씨가 끝나면 내려와 매달리고, 실에 매달린 듯 좌우로 흔들리며 살짝 돈다 (12초·8초 주기라 24초 반복에 이음매 없음)
-    hang.rotation.z=.02*Math.sin(TAU*t/12);swing.rotation.y=.12+.07*Math.sin(TAU*t/8+1);hang.updateWorldMatrix(true,true);
+    hang.quaternion.copy(camera.quaternion);hang.rotateZ(.012*Math.sin(TAU*t/12));swing.rotation.y=.03*Math.sin(TAU*t/8+1);   // 액자는 화면과 나란히 놓아 반듯한 직사각형으로 보이게 하고, 아주 조금만 흔들리고 돈다
+    hang.updateWorldMatrix(true,true);
     for(const i of[0,1]){TV3.set((i?1:-1)*(TVW/2+.02),h/2+.045,0).applyMatrix4(swing.matrixWorld).project(camera);tvTop[i][0]=(TV3.x*.5+.5)*W*SS;tvTop[i][1]=(.5-TV3.y*.5)*H*SS}}
   tellTv(tv,TVW,camera);
   {// 산타: 9.6초에 처음 지나가고, 그 뒤 24초마다 다시 지나간다
