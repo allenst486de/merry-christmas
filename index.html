@@ -272,7 +272,8 @@ function placeTv(){const el=$('tv'),r=$('stage').getBoundingClientRect();let sho
     el.style.transform=`matrix3d(${(x1-x0+g*x1)/w},${(y1-y0+g*y1)/w},0,${g/w},${(x3-x0+h*x3)/k},${(y3-y0+h*y3)/k},0,${h/k},0,0,1,0,${x0},${y0},0,1)`}
   else{el.classList.add('fr');const ew=el.offsetWidth,eh=el.offsetHeight,s=SLOT[style+'-'+mode],m=(innerWidth-r.width)/2;let cx,cy,w,rot=0;
     if(ori==='port'){if(m>260){w=Math.min(m-56,600);cx=r.right+m/2;cy=innerHeight/2}else{w=r.width*.66;cx=r.left+r.width/2;cy=r.bottom-r.height*.05-w*eh/ew/2;show=ytOn}}   // 세로: 옆 여백이 있으면 거기에, 없으면 유튜브를 틀 때만 아래쪽에
-    else if(s&&looped){cx=r.left+s[0]*r.width;cy=r.top+s[1]*r.height;w=s[2]*r.width;rot=s[3]}else show=false;
+    else if(s&&(looped||ytOn||style!=='stitch')){   // 자수는 만드는 동안 화면이 바늘을 따라 움직이므로 완성 뒤에(유튜브를 틀었으면 바로) 보인다
+      cx=r.left+s[0]*r.width;cy=r.top+s[1]*r.height;w=s[2]*r.width;rot=s[3]}else show=false;
     if(show)el.style.transform=`translate(${cx}px,${cy}px) rotate(${rot}deg) scale(${w/ew}) translate(-50%,-50%)`}
   el.classList.toggle('on',show&&$('gate').classList.contains('gone'))}
 function loadScene(){tvQ=null;looped=false;document.body.dataset.style=style;placeTv();
