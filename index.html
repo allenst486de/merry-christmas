@@ -275,8 +275,9 @@ function placeTv(){const el=$('tv'),r=$('stage').getBoundingClientRect();let sho
     else if(s){cx=r.left+s[0]*r.width;cy=r.top+s[1]*r.height;w=s[2]*r.width;rot=s[3]}else show=false;
     if(show)el.style.transform=`translate(${cx}px,${cy}px) rotate(${rot}deg) scale(${w/ew}) translate(-50%,-50%)`}
   el.classList.toggle('on',show&&looped&&$('gate').classList.contains('gone'))}   // 화면은 어느 장면이든 배경이 다 만들어진 뒤에 나타난다
+const VER='1207b';   // 장면 파일을 고쳐 올릴 때마다 바꾼다: 방문자 브라우저에 남아 있는 옛 장면 대신 새 장면을 받게 된다
 function loadScene(){tvQ=null;looped=false;live=false;document.body.dataset.style=style;placeTv();
-  $('stage').src=`scenes/${style}-${mode}.html`;store.set('scene',style+'-'+mode);history.replaceState(null,'','#'+style+'-'+mode);
+  $('stage').src=`scenes/${style}-${mode}.html?v=${VER}`;store.set('scene',style+'-'+mode);history.replaceState(null,'','#'+style+'-'+mode);
   for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.id===mode);
   for(const b of $('styles').children)b.setAttribute('aria-pressed',b.dataset.id===style);
   note('장면을 만드는 중…');applySfx()}
