@@ -298,18 +298,21 @@ let tx0=TW,tx1=0;const colY=new Float32Array(TW);
   const im=x.getImageData(0,0,TW,TH).data;
   for(let X=0;X<TW;X++){let sy=0,n=0;for(let y=0;y<TH;y+=2){const a=im[(y*TW+X)*4+3];if(a>40){sy+=y*a;n+=a}}colY[X]=n?sy/n:-1;if(n){tx0=Math.min(tx0,X);tx1=X}}
   const g=x.createLinearGradient(0,TH*.25,0,TH*.75);g.addColorStop(0,'#fff8e2');g.addColorStop(1,'#f3c56a');x.globalCompositeOperation='source-in';x.fillStyle=g;x.fillRect(0,0,TW,TH)}
-/* ---------- 스탠드형 화면 (가로 화면에서만): 무광 아이보리 이동식 스탠드. 넓고 낮은 원형 받침, 화면 뒤로 숨는 기둥, 얇은 검은 테두리. 화면 자리는 tellTv가 바깥 틀에 알린다 ---------- */
-const TVW=1.0,TVY=.9,tv=new THREE.Group();{const h=TVW*9/16,b=.012,
-  ivory=new THREE.MeshStandardMaterial({color:0xe2d9c8,roughness:.62,envMapIntensity:.5,emissive:0x221e18}),dark=new THREE.MeshStandardMaterial({color:0x0c0c0d,roughness:.35,emissive:0x050505});
-  const P=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);tv.add(o);return o},B=(w,hh,d,x,y,z,m)=>P(new THREE.BoxGeometry(w,hh,d),m,x,y,z);
-  B(TVW+b*2,h+b*2,.012,0,0,-.007,dark);B(TVW+b*2-.01,h+b*2-.01,.03,0,0,-.028,ivory);          // 검은 화면 판(테두리), 아이보리 뒷판
-  B(.2,.2,.05,0,-.03,-.065,ivory);                                                            // 기둥과 잇는 네모 목
-  P(new THREE.CylinderGeometry(.026,.026,TVY-.03,24),ivory,0,-(TVY-.03)/2-.03,-.095);          // 기둥 (화면 뒤 가운데)
-  P(new THREE.LatheGeometry([[0,0],[.34,0],[.345,.012],[.3,.034],[.09,.052],[.03,.075],[0,.075]].map(([x,y])=>new THREE.Vector2(x,y)),64),ivory,0,-TVY,-.095);   // 넓고 낮은 받침
-  tv.add(screenMesh(TVW));tv.position.set(-2.2,TVY,0);tv.rotation.set(-.05,.2,0,'YXZ');scene.add(tv)}
+/* ---------- 모빌 액자 (가로 화면에서만): 글씨 아래에 가는 실 두 가닥으로 매달린 나무 액자. 글씨가 다 써지면 내려와 천천히 흔들린다.
+   실은 글씨와 같은 겹침 캔버스에 그리고(drawText), 화면 자리는 tellTv가 바깥 틀에 알린다 ---------- */
+const TVW=1.05,HY=1.36,hang=new THREE.Group(),swing=new THREE.Group(),tv=screenMesh(TVW),tvTop=[[0,0],[0,0]],TV3=new THREE.Vector3();let tvA=0;
+const tvMats=[new THREE.MeshStandardMaterial({color:0x7a4a26,roughness:.45,emissive:0x3a2212,transparent:true}),new THREE.MeshStandardMaterial({color:0xb8892e,metalness:1,roughness:.25,envMapIntensity:1.6,emissive:0x8a6420,transparent:true})];
+{const h=TVW*9/16,b=.045,[wood,br]=tvMats,B=(w,hh,d,x,y,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),m);o.position.set(x,y,0);swing.add(o)};
+  B(TVW+b*2,b,.05,0,h/2+b/2,wood);B(TVW+b*2,b,.05,0,-h/2-b/2,wood);B(b,h,.05,-TVW/2-b/2,0,wood);B(b,h,.05,TVW/2+b/2,0,wood);
+  B(TVW+.012,.006,.054,0,h/2+.003,br);B(TVW+.012,.006,.054,0,-h/2-.003,br);B(.006,h,.054,-TVW/2-.003,0,br);B(.006,h,.054,TVW/2+.003,0,br);
+  swing.add(tv);swing.position.y=-(HY-.79);hang.add(swing);hang.position.set(-2.2,HY,0);scene.add(hang)}
 
 function drawText(t){
-  OX.setTransform(1,0,0,1,0,0);OX.clearRect(0,0,OC.width,OC.height);const p=Math.min(1,Math.max(0,(t-5.6)/3.3));if(p<=0)return;
+  OX.setTransform(1,0,0,1,0,0);OX.clearRect(0,0,OC.width,OC.height);
+  if(tvA>0){OX.save();OX.lineWidth=SS;OX.lineCap='round';OX.shadowColor='rgba(255,190,90,.6)';OX.shadowBlur=4*SS;   // 액자를 매단 실: 글씨 아래 두 점에서 액자 윗모서리로
+    for(const i of[0,1]){const ax=W*SS*(i?.285:.205),ay=H*SS*.412,g=OX.createLinearGradient(ax,ay,tvTop[i][0],tvTop[i][1]);g.addColorStop(0,`rgba(255,232,180,${.75*tvA})`);g.addColorStop(1,`rgba(255,232,180,${.3*tvA})`);
+      OX.strokeStyle=g;OX.beginPath();OX.moveTo(ax,ay);OX.lineTo(tvTop[i][0],tvTop[i][1]);OX.stroke();OX.fillStyle=`rgba(255,236,190,${.9*tvA})`;OX.beginPath();OX.arc(ax,ay,1.6*SS,0,7);OX.fill()}OX.restore()}
+  const p=Math.min(1,Math.max(0,(t-5.6)/3.3));if(p<=0)return;
   {const bw=land?Math.min(W*.4,H*.95)*SS:W*SS,k=bw/TW;OX.setTransform(k,0,0,k,land?(W*.43*SS-bw)/2+W*.03*SS:0,land?H*SS*.33-(TY+TH/2+30)*k:0)}
   const fx=tx0-10+(tx1-tx0+80)*p;
   MX.globalCompositeOperation='source-over';MX.clearRect(0,0,TW,TH);MX.drawImage(txt,0,0);
@@ -329,7 +332,11 @@ let pass=-1;
 function render(t){
   const e=sm(0,16,t),L=Math.max(0,t-16),sway=sm(0,4,L)*Math.sin(L*TAU/24),lit=sm(1,4.3,t),starOn=sm(4.3,4.9,t),flash=Math.exp(-Math.max(0,t-4.4)*2.2)*(t>4.3?1:0);
   U.t.value=t;U.lit.value=-.2+lit*(HT+.5);
-  const ang=-.27+.47*e+.05*sway,dist=land?5.5-.4*e:7.4-.5*e;camera.position.set(Math.sin(ang)*dist,(land?1.12:1.3)+.12*e,Math.cos(ang)*dist);camera.lookAt(0,land?1.16:1.25,0);tellTv(tv,TVW,camera);
+  const ang=-.27+.47*e+.05*sway,dist=land?5.5-.4*e:7.4-.5*e;camera.position.set(Math.sin(ang)*dist,(land?1.12:1.3)+.12*e,Math.cos(ang)*dist);camera.lookAt(0,land?1.16:1.25,0);
+  {const a=tvA=land?sm(9,10.4,t):0,h=TVW*9/16;hang.visible=a>0;tv.visible=a>.6;for(const m of tvMats)m.opacity=a;   // 액자: 글씨가 끝나면 내려와 매달리고, 실에 매달린 듯 좌우로 흔들리며 살짝 돈다 (12초·8초 주기라 24초 반복에 이음매 없음)
+    hang.position.y=HY+.22*(1-a);hang.rotation.z=.02*Math.sin(TAU*t/12);swing.rotation.y=.2+.07*Math.sin(TAU*t/8+1);hang.updateWorldMatrix(true,true);camera.updateMatrixWorld();
+    for(const i of[0,1]){TV3.set((i?1:-1)*(TVW/2+.02),h/2+.045,0).applyMatrix4(swing.matrixWorld).project(camera);tvTop[i][0]=(TV3.x*.5+.5)*W*SS;tvTop[i][1]=(.5-TV3.y*.5)*H*SS}}
+  tellTv(tv,TVW,camera);
   {// 산타: 9.6초에 처음 지나가고, 그 뒤 24초마다 다시 지나간다
     const dur=land?6.5:5,n=t<9.6?-1:Math.floor((t-9.6)/24),u=n<0?-1:((t-9.6)%24)/dur,x0=land?-6.2:-3.4,x1=land?4:3.4;santa.visible=u>0&&u<1;
     if(santa.visible){if(n!==pass){pass=n;cue('sleigh')}const sx=x0+(x1-x0)*u,sy=(land?1.75:1.62)+.34*Math.sin(u*Math.PI)+.05*Math.sin(t*5);santa.position.set(sx*Math.cos(ang)-3.3*Math.sin(ang),sy,-3.3*Math.cos(ang)-sx*Math.sin(ang));santa.rotation.set(0,ang,.12*Math.cos(u*Math.PI)+.04*Math.sin(t*5))}}
@@ -337,7 +344,7 @@ function render(t){
   warm.intensity=1.1*lit;pool.material.opacity=lit;bokeh.material.uniforms.uGain.value=.35+.65*lit;
   starMat.emissiveIntensity=starOn*(.45+2*flash);starGlow.uniforms.uInt.value=starOn*(.4+2.5*flash);star.rotation.y=-ang+.25*Math.sin(t*.4);
   composer.render()}
-function resize(w,h,pr){W=w;H=h;SS=pr;land=W>H;tv.visible=land;renderer.setSize(W*SS,H*SS,false);composer.setSize(W*SS,H*SS);OC.width=W*SS;OC.height=H*SS;OC.style.width=W+'px';OC.style.height=H+'px';
+function resize(w,h,pr){W=w;H=h;SS=pr;land=W>H;renderer.setSize(W*SS,H*SS,false);composer.setSize(W*SS,H*SS);OC.width=W*SS;OC.height=H*SS;OC.style.width=W+'px';OC.style.height=H+'px';
   U.scale.value=H*SS/(2*Math.tan(15*Math.PI/180));bokeh.material.uniforms.uNear.value=land?0:1;
   camera.aspect=W/H;if(land)camera.setViewOffset(W,H,-W*.15,0,W,H);else camera.clearViewOffset();camera.updateProjectionMatrix()}
 run({build:16,loop:24,render,resize});
