@@ -306,7 +306,7 @@ const art=u=>document.body.style.setProperty('--art',u?`url(${u})`:'none');
 function ytStop(){if(!ytOn)return;ytOn=false;setTimeout(placeTv);yt&&yt.stopVideo&&yt.stopVideo();document.body.classList.remove('yt');art()}
 function ytPlay(u){const v=(u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1],list=(u.match(/[?&]list=((?!RD)[\w-]+)/)||[])[1];   // RD로 시작하는 자동 믹스 목록은 밖에서 못 틀므로 영상만 튼다
   if(!v&&!list)return note('유튜브 링크를 알아볼 수 없어요');
-  store.set('yt',u);player.pause();ytOn=true;placeTv();document.body.classList.add('yt');
+  store.set('yt',u);player.pause();ytOn=true;placeTv();wake();document.body.classList.add('yt');
   const go=()=>{list?yt.loadPlaylist({list,listType:'playlist'}):yt.loadVideoById(v);yt.setVolume(player.volume*100)};if(yt)return yt.loadVideoById&&go();
   window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytp',{width:640,height:360,playerVars:{playsinline:1,rel:0},events:{onReady:go,onError:()=>note('이 영상은 유튜브 밖에서 재생할 수 없게 막혀 있어요'),
     onStateChange:e=>{if(!ytOn)return;if(e.data===0&&rep!=='none'&&!(yt.getPlaylist()||[]).length)return yt.playVideo();   // 영상 하나가 끝나면 다시 (재생목록은 유튜브가 다음 곡으로 넘김)
@@ -332,7 +332,7 @@ function draw(){const L=lists[cat]||[],Y=cat==='yt';$('tracks').hidden=$('edit')
     if(editing||t.user)for(const[ch,lab,fn]of eds){const e=document.createElement('button');e.className='ed';e.textContent=ch;e.setAttribute('aria-label',t.title+' '+lab);e.onclick=()=>{fn();save();draw()};li.append(e)}
     return li}));
   if(!L.length){const li=document.createElement('li');li.className='empty';li.textContent='목록이 비어 있어요. 내 음악을 추가하거나 기본곡으로 되돌려 보세요.';$('tracks').append(li)}}
-async function playId(id){const t=LIB[id];if(!t)return;ytStop();cur=id;store.set('cur',id);
+async function playId(id){const t=LIB[id];if(!t)return;ytStop();wake();cur=id;store.set('cur',id);
   if(t.user&&!t.url){try{t.url=URL.createObjectURL(await idb(0,s=>s.get(id)))}catch{return note('이 파일은 재생할 수 없어요')}}
   player.src=t.user?t.url:`audio/m/${id}.m4a`;player.play().catch(()=>note('이 파일은 재생할 수 없어요'));draw()}
 function step(d,auto){const L=lists[cat]||[];if(!L.length)return;
@@ -390,6 +390,7 @@ const Sfx=(()=>{let ac,out,bufs={},nodes={},on=new Set(),bellTimer;
     async once(id){if(!ac||!on.has(id)||ac.state!=='running')return;if(id==='church')return church();const s=ac.createBufferSource();s.buffer=await load(id);const v=ac.createGain();v.gain.value=.7*lv(id);s.connect(v).connect(out);s.start()},
     resume(){ac&&ac.resume()},mute(){ac&&ac.suspend()}}})();
 function sfxOn(){return store.get('sfx-'+mode,DEF[mode])}
+const wake=()=>{Sfx.init();Sfx.resume();applySfx()};   // '소리 없이 시작'한 뒤 음악을 틀면 켜져 있는 효과음도 함께 살아나게
 function applySfx(){const on=sfxOn();for(const b of $('sfx').querySelectorAll('button'))b.setAttribute('aria-pressed',on.includes(b.dataset.id));Sfx.set(on)}
 SFX.forEach(([id,name,sub])=>{const row=document.createElement('div'),b=document.createElement('button'),r=document.createElement('input');b.dataset.id=id;
   Object.assign(r,{type:'range',min:0,max:1,step:.01,value:store.get('sv-'+id,.7),oninput:()=>{fill(r);Sfx.level(id,+r.value)}});r.setAttribute('aria-label',name+' 음량');b.innerHTML=`${name}<small>${sub}</small>`;
@@ -398,7 +399,7 @@ fetch('audio/sources.json').then(r=>r.json()).then(list=>{$('credits').innerHTML
   [...$('credits').querySelectorAll('a')].forEach((a,i)=>a.textContent=list[i].title.replace(/\.[a-z0-9]+$/,''))}).catch(()=>{});
 
 /* ---------- 시작, 조절판, 전체화면, 자동 숨김 ---------- */
-function begin(sound){$('gate').classList.add('gone');loadScene();if(sound){Sfx.init();Sfx.resume();applySfx();startMusic()}
+function begin(sound){$('gate').classList.add('gone');loadScene();if(sound){wake();startMusic()}
   navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});poke()}
 $('go').onclick=()=>begin(true);$('goMute').onclick=()=>begin(false);
 const panel=$('panel');
