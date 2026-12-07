@@ -298,14 +298,15 @@ let tx0=TW,tx1=0;const colY=new Float32Array(TW);
   const im=x.getImageData(0,0,TW,TH).data;
   for(let X=0;X<TW;X++){let sy=0,n=0;for(let y=0;y<TH;y+=2){const a=im[(y*TW+X)*4+3];if(a>40){sy+=y*a;n+=a}}colY[X]=n?sy/n:-1;if(n){tx0=Math.min(tx0,X);tx1=X}}
   const g=x.createLinearGradient(0,TH*.25,0,TH*.75);g.addColorStop(0,'#fff8e2');g.addColorStop(1,'#f3c56a');x.globalCompositeOperation='source-in';x.fillStyle=g;x.fillRect(0,0,TW,TH)}
-/* ---------- 스탠드형 화면 (가로 화면에서만): 글씨 아래 바닥에 세운 가는 기둥 스탠드. 화면 자리는 tellTv가 바깥 틀에 알린다 ---------- */
-const TVW=1.05,TVY=.86,tv=new THREE.Group();{const h=TVW*9/16,b=.014,
-  gold=new THREE.MeshStandardMaterial({color:0xd8c08c,metalness:.9,roughness:.32,envMapIntensity:1.6,emissive:0x4a3a1c}),back=new THREE.MeshStandardMaterial({color:0xe9dfc8,roughness:.6,emissive:0x2a2418});
+/* ---------- 스탠드형 화면 (가로 화면에서만): 무광 아이보리 이동식 스탠드. 넓고 낮은 원형 받침, 화면 뒤로 숨는 기둥, 얇은 검은 테두리. 화면 자리는 tellTv가 바깥 틀에 알린다 ---------- */
+const TVW=1.0,TVY=.9,tv=new THREE.Group();{const h=TVW*9/16,b=.012,
+  ivory=new THREE.MeshStandardMaterial({color:0xe2d9c8,roughness:.62,envMapIntensity:.5,emissive:0x221e18}),dark=new THREE.MeshStandardMaterial({color:0x0c0c0d,roughness:.35,emissive:0x050505});
   const P=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);tv.add(o);return o},B=(w,hh,d,x,y,z,m)=>P(new THREE.BoxGeometry(w,hh,d),m,x,y,z);
-  B(TVW+b*2,b,.03,0,h/2+b/2,-.006,gold);B(TVW+b*2,b,.03,0,-h/2-b/2,-.006,gold);B(b,h,.03,-TVW/2-b/2,0,-.006,gold);B(b,h,.03,TVW/2+b/2,0,-.006,gold);   // 가는 금빛 테두리
-  B(TVW+b*2,h+b*2,.02,0,0,-.022,back);B(.16,.2,.05,0,-.05,-.05,gold);                                                                                    // 뒷판, 기둥과 잇는 목
-  P(new THREE.CylinderGeometry(.016,.016,TVY-.02,16),gold,0,-(TVY-.02)/2-.02,-.075);P(new THREE.CylinderGeometry(.21,.22,.022,48),gold,0,-TVY+.011,-.075);   // 기둥, 둥근 받침
-  tv.add(screenMesh(TVW));tv.position.set(-2.2,TVY,0);tv.rotation.y=.2;scene.add(tv)}
+  B(TVW+b*2,h+b*2,.012,0,0,-.007,dark);B(TVW+b*2-.01,h+b*2-.01,.03,0,0,-.028,ivory);          // 검은 화면 판(테두리), 아이보리 뒷판
+  B(.2,.2,.05,0,-.03,-.065,ivory);                                                            // 기둥과 잇는 네모 목
+  P(new THREE.CylinderGeometry(.026,.026,TVY-.03,24),ivory,0,-(TVY-.03)/2-.03,-.095);          // 기둥 (화면 뒤 가운데)
+  P(new THREE.LatheGeometry([[0,0],[.34,0],[.345,.012],[.3,.034],[.09,.052],[.03,.075],[0,.075]].map(([x,y])=>new THREE.Vector2(x,y)),64),ivory,0,-TVY,-.095);   // 넓고 낮은 받침
+  tv.add(screenMesh(TVW));tv.position.set(-2.2,TVY,0);tv.rotation.set(-.05,.2,0,'YXZ');scene.add(tv)}
 
 function drawText(t){
   OX.setTransform(1,0,0,1,0,0);OX.clearRect(0,0,OC.width,OC.height);const p=Math.min(1,Math.max(0,(t-5.6)/3.3));if(p<=0)return;

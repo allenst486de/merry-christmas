@@ -265,7 +265,7 @@ if(!STYLES.some(s=>s[0]===style&&s[2]))style='real';if(!MODES.some(m=>m[0]===mod
 let tvQ=null;
 // 2D 장면의 가로 화면에서 틀을 놓는 자리: [가운데 x, 가운데 y, 너비(모두 장면 크기에 대한 비율), 기울기°]
 const SLOT={'text-tree':[.875,.31,.2,0],'text-fire':[.885,.38,.19,0],'stitch-tree':[.875,.8,.2,-3],'stitch-fire':[.875,.8,.2,-3],'knit-tree':[.87,.17,.2,3],'knit-fire':[.92,.47,.15,2]};
-let looped=false;
+let looped=false,live=false;
 function placeTv(){const el=$('tv'),r=$('stage').getBoundingClientRect();let show=true;
   if(tvQ){el.classList.remove('fr');const P=i=>[r.left+tvQ[i*2]*r.width,r.top+tvQ[i*2+1]*r.height],
     [x0,y0]=P(0),[x1,y1]=P(1),[x3,y3]=P(2),[x2,y2]=P(3),dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,D=dx1*dy2-dx2*dy1,g=(dx3*dy2-dx2*dy3)/D,h=(dx1*dy3-dx3*dy1)/D,w=640,k=360;
@@ -276,7 +276,7 @@ function placeTv(){const el=$('tv'),r=$('stage').getBoundingClientRect();let sho
       cx=r.left+s[0]*r.width;cy=r.top+s[1]*r.height;w=s[2]*r.width;rot=s[3]}else show=false;
     if(show)el.style.transform=`translate(${cx}px,${cy}px) rotate(${rot}deg) scale(${w/ew}) translate(-50%,-50%)`}
   el.classList.toggle('on',show&&$('gate').classList.contains('gone'))}
-function loadScene(){tvQ=null;looped=false;document.body.dataset.style=style;placeTv();
+function loadScene(){tvQ=null;looped=false;live=false;document.body.dataset.style=style;placeTv();
   $('stage').src=`scenes/${style}-${mode}.html`;store.set('scene',style+'-'+mode);history.replaceState(null,'','#'+style+'-'+mode);
   for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.id===mode);
   for(const b of $('styles').children)b.setAttribute('aria-pressed',b.dataset.id===style);
@@ -285,6 +285,7 @@ MODES.forEach(([id,name])=>{const b=document.createElement('button');b.dataset.i
 STYLES.forEach(([id,name,ok])=>{const b=document.createElement('button');b.dataset.id=id;b.innerHTML=name+(ok?'':'<small>준비 중</small>');b.disabled=!ok;b.onclick=()=>{style=id;loadScene()};$('styles').append(b)});
 addEventListener('hashchange',()=>{const [s,m]=location.hash.slice(1).split('-');if(STYLES.some(x=>x[0]===s)&&MODES.some(x=>x[0]===m)&&(s!==style||m!==mode)){style=s;mode=m;if($('gate').classList.contains('gone'))loadScene()}});   // 주소 끝(#knit-fire)을 바꿔 들어온 경우
 addEventListener('message',e=>{const d=e.data;if(!d||!d.scene||e.source!==$('stage').contentWindow)return;
+  if(d.ready)live=true;if(!live)return;   // 장면을 바꾼 직후에는 아직 떠나지 않은 이전 장면의 신호(화면 자리 등)가 올 수 있어 새 장면이 준비됐다고 할 때까지 무시한다
   if(d.ready){$('note').textContent='';if(autoSkip)skip()}if(d.phase)$('skip').hidden=d.phase!=='build';if('tv' in d){tvQ=d.tv;placeTv()}if(d.cue==='sleigh')Sfx.once('sleigh');if(d.phase){looped=d.phase==='loop';placeTv()}if(d.phase==='loop')Sfx.once('church')});
 // 화면 방향: 창과 같은 방향이면 창을 가득 채우고, 다르면 16:9 / 9:16 틀을 가운데에 둔다. 장면은 틀의 비율을 보고 구도를 스스로 바꾼다.
 let ori=store.get('ori',innerWidth>=innerHeight?'land':'port');
