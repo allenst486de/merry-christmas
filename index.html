@@ -206,6 +206,7 @@ body.spin .disc i{animation-play-state:running}
   </svg>
 </button>
 <div class="corner">
+  <button id="skip" hidden>만드는 과정 건너뛰기</button>
   <button id="again">처음부터 다시 만들기</button>
   <button id="full">전체화면</button>
 </div>
@@ -219,6 +220,7 @@ body.spin .disc i{animation-play-state:running}
     <div class="modes" id="modes"></div>
     <div class="styles" id="styles"></div>
     <div class="seg ori" style="margin-top:10px"></div>
+    <button class="pill" id="auto" style="margin-top:10px">만드는 과정 항상 건너뛰기</button>
     <h2>배경 음악</h2>
     <div class="seg" id="cats" style="grid-template-columns:repeat(4,1fr)"></div>
     <div class="now">
@@ -282,7 +284,7 @@ MODES.forEach(([id,name])=>{const b=document.createElement('button');b.dataset.i
 STYLES.forEach(([id,name,ok])=>{const b=document.createElement('button');b.dataset.id=id;b.innerHTML=name+(ok?'':'<small>준비 중</small>');b.disabled=!ok;b.onclick=()=>{style=id;loadScene()};$('styles').append(b)});
 addEventListener('hashchange',()=>{const [s,m]=location.hash.slice(1).split('-');if(STYLES.some(x=>x[0]===s)&&MODES.some(x=>x[0]===m)&&(s!==style||m!==mode)){style=s;mode=m;if($('gate').classList.contains('gone'))loadScene()}});   // 주소 끝(#knit-fire)을 바꿔 들어온 경우
 addEventListener('message',e=>{const d=e.data;if(!d||!d.scene||e.source!==$('stage').contentWindow)return;
-  if(d.ready)$('note').textContent='';if('tv' in d){tvQ=d.tv;placeTv()}if(d.cue==='sleigh')Sfx.once('sleigh');if(d.phase){looped=d.phase==='loop';placeTv()}if(d.phase==='loop')Sfx.once('church')});
+  if(d.ready){$('note').textContent='';if(autoSkip)skip()}if(d.phase)$('skip').hidden=d.phase!=='build';if('tv' in d){tvQ=d.tv;placeTv()}if(d.cue==='sleigh')Sfx.once('sleigh');if(d.phase){looped=d.phase==='loop';placeTv()}if(d.phase==='loop')Sfx.once('church')});
 // 화면 방향: 창과 같은 방향이면 창을 가득 채우고, 다르면 16:9 / 9:16 틀을 가운데에 둔다. 장면은 틀의 비율을 보고 구도를 스스로 바꾼다.
 let ori=store.get('ori',innerWidth>=innerHeight?'land':'port');
 function fitStage(){const W=innerWidth,H=innerHeight,st=$('stage'),box=(ori==='land')!==(W>=H),r=ori==='land'?16/9:9/16,w=Math.min(W,H*r);
@@ -291,6 +293,8 @@ function fitStage(){const W=innerWidth,H=innerHeight,st=$('stage'),box=(ori==='l
 for(const g of document.querySelectorAll('.ori'))for(const [id,name] of [['land','가로 화면'],['port','세로 화면']]){const b=document.createElement('button');b.dataset.id=id;b.textContent=name;b.onclick=()=>{store.set('ori',ori=id);fitStage()};g.append(b)}
 fitStage();addEventListener('resize',fitStage);
 $('again').onclick=()=>$('stage').contentWindow.postMessage({cmd:'restart'},'*');
+let autoSkip=store.get('skip',false);const skip=$('skip').onclick=()=>$('stage').contentWindow.postMessage({cmd:'skip'},'*');
+$('auto').setAttribute('aria-pressed',autoSkip);$('auto').onclick=()=>{store.set('skip',autoSkip=!autoSkip);$('auto').setAttribute('aria-pressed',autoSkip);if(autoSkip)skip()};
 
 /* ---------- 배경 음악: 분위기 세 가지 목록(편집 가능) + 내 음악(이 브라우저에 보관) ---------- */
 const CATS=[['calm','잔잔'],['fun','신남'],['box','오르골']],ORD={seq:'순서대로',rand:'섞어 듣기'},REP={all:'전체 반복',one:'한 곡 반복',none:'반복 없음'};

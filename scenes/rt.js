@@ -18,7 +18,7 @@ export function run({build, loop, render, resize, maxPR = 2}) {
   say({ready: 1, build, loop});
   if (CAP) return;
   let t0 = performance.now() - (+Q.get('t') || 0) * 1000, last = t0, slow = 0, phase = '';
-  addEventListener('message', e => { if (e.data && e.data.cmd === 'restart') { t0 = performance.now(); phase = ''; } });
+  addEventListener('message', e => { const c = e.data && e.data.cmd; if (c === 'restart') { t0 = performance.now(); phase = ''; } if (c === 'skip') t0 = Math.min(t0, performance.now() - build * 1000); });   // skip: 만드는 과정을 건너뛰고 완성된 장면부터
   (function tick(now) {
     requestAnimationFrame(tick);
     const dt = now - last; last = now;
