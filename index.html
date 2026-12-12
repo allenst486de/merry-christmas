@@ -36,13 +36,13 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .twine{position:absolute;left:50%;width:6px;margin-left:-3px;background:repeating-linear-gradient(135deg,#f6efe0 0 5px,var(--cranberry) 5px 10px);border-radius:3px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 
 /* ----- 시작 화면 ----- */
-#gate{position:fixed;inset:0;display:grid;place-items:center;padding:24px;z-index:5;
+#gate{position:fixed;inset:0;display:flex;overflow:hidden auto;padding:24px;z-index:5;
   background:radial-gradient(90% 70% at 50% 40%,#17513d 0%,var(--pine) 45%,var(--pine-deep) 100%);transition:opacity .9s,visibility .9s}
 #gate.gone{opacity:0;visibility:hidden}
 #gate::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
   background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(2px 2px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 60%,#fff,transparent),radial-gradient(2px 2px at 10% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 45%,#fff,transparent);
   background-size:340px 340px,420px 420px,380px 380px,300px 300px,460px 460px,260px 260px}
-.gate-wrap{position:relative;z-index:1;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45));transform:rotate(-2deg)}
+.gate-wrap{position:relative;z-index:1;margin:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45));transform:rotate(-2deg)}
 .gate-wrap .twine{top:-46vh;height:calc(46vh + 22px)}
 .gate-card{width:min(430px,86vw);padding:68px 40px 38px;text-align:center}
 .gate-card h1{font:400 clamp(52px,13vw,76px)/1 "Great Vibes","Snell Roundhand",cursive;color:var(--cranberry);margin:0 0 4px}
@@ -58,20 +58,27 @@ button{cursor:pointer;border:0;background:none;padding:0}
   display:grid;place-items:center;transition:opacity .6s,transform .2s}
 #seal:hover{transform:scale(1.06)}
 #seal svg{width:100%;height:100%;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55))}
-.corner{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:3;display:flex;gap:8px;transition:opacity .6s}
-.corner button{padding:9px 15px;border-radius:999px;background:rgba(10,20,16,.55);color:#f3e9d3;font-size:14px;backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(243,233,211,.25)}
+.corner{position:fixed;left:calc(max(22px,env(safe-area-inset-left)) + 72px);right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:8px;pointer-events:none;transition:opacity .6s}
+.corner button{pointer-events:auto;white-space:nowrap;padding:9px 15px;border-radius:999px;background:rgba(10,20,16,.55);color:#f3e9d3;font-size:14px;backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(243,233,211,.25)}
 .corner button:hover{background:rgba(10,20,16,.8)}
-body.idle #seal,body.idle .corner{opacity:0;pointer-events:none}
+body.idle #seal,body.idle .corner,body.idle .corner button{opacity:0;pointer-events:none}
+.corner .sm{display:none}
+@media (max-width:560px){.corner .lg{display:none}.corner .sm{display:inline}.corner button{padding:9px 13px;font-size:13.5px}}
+/* 선물 상자 위 말풍선: 조절판을 한 번 열면 사라진다 */
+.tip{position:absolute;left:50%;bottom:calc(100% + 13px);transform:translateX(-50%) rotate(-5deg);padding:6px 13px 8px;border-radius:14px;background:var(--kraft);color:var(--cranberry);font:700 17px/1 var(--serif);white-space:nowrap;pointer-events:none;box-shadow:inset 0 0 0 1.5px var(--kraft-edge),0 6px 14px rgba(0,0,0,.5);animation:bob 1.5s ease-in-out infinite;transition:opacity .4s,visibility .4s}
+.tip::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);margin-left:-7px;border:8px solid transparent;border-bottom:0;border-top-color:var(--kraft);filter:drop-shadow(0 1.5px 0 var(--kraft-edge))}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-7px) rotate(-5deg)}}
+body.knows .tip{opacity:0;visibility:hidden}
 body.idle{cursor:none}
 #note{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:2;padding:8px 16px;border-radius:999px;background:rgba(10,20,16,.6);color:#f3e9d3;font-size:14px;transition:opacity .5s;pointer-events:none}
 #note:empty{opacity:0}
 
 /* ----- 조절판 (왼쪽에서 내려오는 꼬리표) ----- */
 #panel{position:fixed;left:max(18px,env(safe-area-inset-left));top:0;bottom:0;z-index:4;width:min(396px,calc(100vw - 36px));display:flex;align-items:center;pointer-events:none;
-  transform:translateY(-105%) rotate(-1.2deg);transition:transform .55s cubic-bezier(.2,.9,.25,1.05)}
-#panel.open{transform:none}
+  transform:translateY(-105%) rotate(-1.2deg);visibility:hidden;transition:transform .55s cubic-bezier(.2,.9,.25,1.05),visibility 0s .55s}
+#panel.open{transform:none;visibility:visible;transition:transform .55s cubic-bezier(.2,.9,.25,1.05)}
 #panel .twine{top:-20px;height:calc(50% - var(--half,40vh) + 44px)}
-#panel .tag{pointer-events:auto;width:100%;max-height:calc(100vh - 56px);overflow:auto;padding:54px 24px 22px;filter:none;scrollbar-width:thin}
+#panel .tag{pointer-events:auto;width:100%;max-height:calc(var(--H,100vh) - 56px);overflow:auto;overscroll-behavior:contain;padding:54px 24px 22px;filter:none;scrollbar-width:thin}
 .panel-shadow{width:100%;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
 #panel h2{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;color:var(--cranberry);margin:26px 0 12px}
 #panel h2::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--kraft-edge) 0 4px,transparent 4px 8px)}
@@ -173,7 +180,8 @@ body.spin .disc i{animation-play-state:running}
 .np{display:flex;align-items:center;gap:12px}.np>div:first-child{flex:1;min-width:0}.np .disc{width:72px;height:72px;margin:-4px -2px 4px 0}
 #yturl{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1.5px solid var(--kraft-edge);background:rgba(255,255,255,.5);font-size:14px}
 .hint{margin:8px 0 0;font-size:12px;color:var(--ink-soft);line-height:1.6}
-@media (prefers-reduced-motion:reduce){#panel,#gate,#seal,.corner{transition:none}}
+@media (pointer:coarse){.tracks{overscroll-behavior:auto}}   /* 터치 화면: 곡 목록 끝에서 조절판 스크롤로 이어지게 */
+@media (prefers-reduced-motion:reduce){#panel,#gate,#seal,.corner{transition:none}.tip{animation:none}}
 </style>
 </head>
 <body>
@@ -195,6 +203,7 @@ body.spin .disc i{animation-play-state:running}
 </div>
 
 <button id="seal" aria-label="조절판 열기" aria-expanded="false" aria-controls="panel">
+  <span class="tip" aria-hidden="true">click!</span>
   <svg viewBox="0 0 60 60" aria-hidden="true">
     <rect x="9" y="26" width="42" height="29" rx="3" fill="#1c6a4a"/><path d="M9 26h42v6H9z" fill="#0f3d2e" opacity=".45"/>
     <path d="M17 29v26M43 29v26" stroke="#2f8a63" stroke-width="5"/>
@@ -206,8 +215,8 @@ body.spin .disc i{animation-play-state:running}
   </svg>
 </button>
 <div class="corner">
-  <button id="skip" hidden>만드는 과정 건너뛰기</button>
-  <button id="again">처음부터 다시 만들기</button>
+  <button id="skip" aria-label="만드는 과정 건너뛰기" hidden><span class="lg">만드는 과정 건너뛰기</span><span class="sm">건너뛰기</span></button>
+  <button id="again" aria-label="처음부터 다시 만들기"><span class="lg">처음부터 다시 만들기</span><span class="sm">다시 만들기</span></button>
   <button id="full">전체화면</button>
 </div>
 <div id="note" role="status"></div>
@@ -266,6 +275,7 @@ let tvQ=null;
 // 2D 장면의 가로 화면에서 틀을 놓는 자리: [가운데 x, 가운데 y, 너비(모두 장면 크기에 대한 비율), 기울기°]
 const SLOT={'text-tree':[.875,.31,.2,0],'text-fire':[.885,.38,.19,0],'stitch-tree':[.875,.8,.2,-3],'stitch-fire':[.875,.8,.2,-3],'knit-tree':[.87,.17,.2,3],'knit-fire':[.92,.47,.15,2]};
 let looped=false,live=false;
+let yt,ytOn=false;   // placeTv()가 첫 화면 맞춤(fitStage)에서 바로 읽으므로 그보다 먼저 선언
 function placeTv(){const el=$('tv'),r=$('stage').getBoundingClientRect();let show=true;
   if(tvQ){el.classList.remove('fr');const P=i=>[r.left+tvQ[i*2]*r.width,r.top+tvQ[i*2+1]*r.height],
     [x0,y0]=P(0),[x1,y1]=P(1),[x3,y3]=P(2),[x2,y2]=P(3),dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,D=dx1*dy2-dx2*dy1,g=(dx3*dy2-dx2*dy3)/D,h=(dx1*dy3-dx3*dy1)/D,w=640,k=360;
@@ -290,10 +300,10 @@ addEventListener('message',e=>{const d=e.data;if(!d||!d.scene||e.source!==$('sta
 // 화면 방향: 창과 같은 방향이면 창을 가득 채우고, 다르면 16:9 / 9:16 틀을 가운데에 둔다. 장면은 틀의 비율을 보고 구도를 스스로 바꾼다.
 let ori=store.get('ori',innerWidth>=innerHeight?'land':'port');
 function fitStage(){const W=innerWidth,H=innerHeight,st=$('stage'),box=(ori==='land')!==(W>=H),r=ori==='land'?16/9:9/16,w=Math.min(W,H*r);
-  st.classList.toggle('boxed',box);st.style.width=box?w+'px':'100%';st.style.height=box?w/r+'px':'100%';
+  document.documentElement.style.setProperty('--H',H+'px');st.classList.toggle('boxed',box);st.style.width=box?w+'px':'100%';st.style.height=box?w/r+'px':'100%';
   for(const b of document.querySelectorAll('.ori button'))b.setAttribute('aria-pressed',b.dataset.id===ori);placeTv()}
 for(const g of document.querySelectorAll('.ori'))for(const [id,name] of [['land','가로 화면'],['port','세로 화면']]){const b=document.createElement('button');b.dataset.id=id;b.textContent=name;b.onclick=()=>{store.set('ori',ori=id);fitStage()};g.append(b)}
-fitStage();addEventListener('resize',fitStage);
+fitStage();addEventListener('resize',fitStage);window.visualViewport&&visualViewport.addEventListener('resize',fitStage);
 $('again').onclick=()=>$('stage').contentWindow.postMessage({cmd:'restart'},'*');
 let autoSkip=store.get('skip',false);const skip=$('skip').onclick=()=>$('stage').contentWindow.postMessage({cmd:'skip'},'*');
 $('auto').setAttribute('aria-pressed',autoSkip);$('auto').onclick=()=>{store.set('skip',autoSkip=!autoSkip);$('auto').setAttribute('aria-pressed',autoSkip);if(autoSkip)skip()};
@@ -302,7 +312,6 @@ $('auto').setAttribute('aria-pressed',autoSkip);$('auto').onclick=()=>{store.set
 const CATS=[['calm','잔잔'],['fun','신남'],['box','오르골']],ORD={seq:'순서대로',rand:'섞어 듣기'},REP={all:'전체 반복',one:'한 곡 반복',none:'반복 없음'};
 let LIB={},DEFS={},lists={},mine=store.get('mine',{}),cat=store.get('cat','calm'),cur=store.get('cur',''),editing=false,order=store.get('order','seq'),rep=store.get('rep','all'),seen=new Set();
 const player=new Audio();player.preload='none';
-let yt,ytOn=false;
 const setPlay=paused=>{$('play').textContent=paused?'▶':'❚❚';$('play').setAttribute('aria-label',paused?'음악 재생':'음악 멈춤');document.body.classList.toggle('spin',!paused)};
 const art=u=>document.body.style.setProperty('--art',u?`url(${u})`:'none');
 function ytStop(){if(!ytOn)return;ytOn=false;setTimeout(placeTv);yt&&yt.stopVideo&&yt.stopVideo();document.body.classList.remove('yt');art()}
@@ -405,15 +414,15 @@ function begin(sound){$('gate').classList.add('gone');loadScene();if(sound){wake
   navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{});poke()}
 $('go').onclick=()=>begin(true);$('goMute').onclick=()=>begin(false);
 const panel=$('panel');
-function openPanel(o){panel.classList.toggle('open',o);panel.inert=!o;$('seal').setAttribute('aria-expanded',o);if(o){panel.style.setProperty('--half',panel.querySelector('.tag').offsetHeight/2+'px');$('close').focus()}poke()}
+function openPanel(o){panel.classList.toggle('open',o);panel.inert=!o;$('seal').setAttribute('aria-expanded',o);if(o){document.body.classList.add('knows');panel.style.setProperty('--half',panel.querySelector('.tag').offsetHeight/2+'px');$('close').focus()}poke()}
 panel.inert=true;$('seal').onclick=()=>openPanel(!panel.classList.contains('open'));$('close').onclick=()=>{openPanel(false);$('seal').focus()};
 $('stage').addEventListener('load',()=>{try{$('stage').contentWindow.addEventListener('pointermove',poke);$('stage').contentWindow.addEventListener('pointerdown',()=>{poke();openPanel(false)});$('stage').contentWindow.addEventListener('dblclick',()=>fsOK&&toggleFull())}catch{}});
 const fsOK=document.fullscreenEnabled||document.webkitFullscreenEnabled;if(!fsOK)$('full').hidden=true;
 const toggleFull=$('full').onclick=()=>{const d=document,el=d.documentElement;const r=(d.fullscreenElement||d.webkitFullscreenElement)?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(el.requestFullscreen||el.webkitRequestFullscreen).call(el);
   r&&r.catch&&r.catch(()=>note('이 브라우저에서는 전체화면이 막혀 있어요'))};
 for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>$('full').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'전체화면 끝내기':'전체화면');
-let idle;function poke(){document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>{if(!panel.classList.contains('open')&&$('gate').classList.contains('gone'))document.body.classList.add('idle')},3500)}
-addEventListener('pointermove',poke);addEventListener('keydown',e=>{poke();if(e.target.matches('input'))return;
+let idle;function poke(){document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>{if(!panel.classList.contains('open')&&$('gate').classList.contains('gone'))document.body.classList.add('idle')},document.body.classList.contains('knows')?3500:9000)}
+addEventListener('pointermove',poke);addEventListener('pointerdown',poke);addEventListener('keydown',e=>{poke();if(e.target.matches('input'))return;
   if(e.key==='Escape')openPanel(false);else if(e.key==='f'||e.key==='F')$('full').click();else if(e.key===' '&&!e.target.matches('button')){e.preventDefault();$('play').click()}});
 </script>
 </body>
